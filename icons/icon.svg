@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="badge1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="badge2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="76" y="106" width="360" height="316" rx="44" fill="#111c33" stroke="#334155" stroke-width="10"/>
+  <path d="M76 150 C76 125 96 106 120 106 L392 106 C416 106 436 125 436 150 L436 196 L76 196 Z" fill="url(#accent)"/>
+  <rect x="148" y="72" width="30" height="68" rx="15" fill="#e2e8f0"/>
+  <rect x="334" y="72" width="30" height="68" rx="15" fill="#e2e8f0"/>
+  <rect x="116" y="230" width="84" height="68" rx="16" fill="url(#badge1)"/>
+  <rect x="214" y="230" width="84" height="68" rx="16" fill="#6366f1"/>
+  <rect x="312" y="230" width="84" height="68" rx="16" fill="#334155"/>
+  <rect x="116" y="314" width="84" height="68" rx="16" fill="#334155"/>
+  <rect x="214" y="314" width="84" height="32" rx="10" fill="url(#badge1)"/>
+  <rect x="214" y="350" width="84" height="32" rx="10" fill="url(#badge2)"/>
+  <circle cx="354" cy="348" r="34" fill="url(#badge2)"/>
+  <path d="M354 330 L354 366 M336 348 L372 348" stroke="#0f172a" stroke-width="10" stroke-linecap="round"/>
+</svg>

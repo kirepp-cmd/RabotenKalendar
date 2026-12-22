@@ -1,0 +1,242 @@
+[
+  {
+    "date": "2026-11-01",
+    "primaryShiftId": "shift-12-day",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-02",
+    "primaryShiftId": "shift-12-night",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-04",
+    "primaryShiftId": "shift-rest",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-05",
+    "primaryShiftId": "shift-rest",
+    "extraShifts": [],
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797927008429,
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true
+  },
+  {
+    "date": "2026-11-06",
+    "primaryShiftId": "shift-12-night",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-08",
+    "primaryShiftId": "shift-rest",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-09",
+    "primaryShiftId": "shift-12-day",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-10",
+    "primaryShiftId": "shift-12-night",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-12",
+    "primaryShiftId": "shift-rest",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-13",
+    "primaryShiftId": "shift-12-day",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-14",
+    "primaryShiftId": "shift-12-night",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-16",
+    "primaryShiftId": "shift-rest",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-17",
+    "primaryShiftId": "shift-12-day",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-18",
+    "primaryShiftId": "shift-12-night",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-20",
+    "primaryShiftId": "shift-rest",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 4,
+    "note": "",
+    "updatedAt": 1797927039617
+  },
+  {
+    "date": "2026-11-21",
+    "primaryShiftId": "shift-12-day",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-22",
+    "primaryShiftId": "shift-12-night",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 9,
+    "note": "",
+    "updatedAt": 1797927050652
+  },
+  {
+    "date": "2026-11-24",
+    "primaryShiftId": "shift-rest",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-25",
+    "primaryShiftId": "shift-12-day",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-26",
+    "primaryShiftId": "shift-12-night",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-28",
+    "primaryShiftId": "shift-rest",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 10,
+    "note": "",
+    "updatedAt": 1797927064601
+  },
+  {
+    "date": "2026-11-29",
+    "primaryShiftId": "shift-12-day",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 3,
+    "note": "",
+    "updatedAt": 1797927067713
+  },
+  {
+    "date": "2026-11-30",
+    "primaryShiftId": "shift-12-night",
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 0,
+    "note": "",
+    "updatedAt": 1797926987455
+  },
+  {
+    "date": "2026-11-23",
+    "primaryShiftId": null,
+    "extraShifts": [],
+    "secondaryShiftId": null,
+    "secondaryIsOvertime": true,
+    "overtimeHours": 2,
+    "note": "",
+    "updatedAt": 1797927056785
+  }
+]

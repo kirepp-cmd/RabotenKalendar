@@ -1,0 +1,364 @@
+[
+  {
+    "id": "tpl-12h-1off",
+    "name": "12-ка со 1 ден слободен",
+    "description": "Прва 12-ка (07:00–19:00), Ноќна 12ч (19:00–07:00), 3-ти ден празно (излез), 4-ти ден Неделен одмор (НО).",
+    "days": [
+      {
+        "primaryShiftId": "shift-12-day",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-12-night",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": null,
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      }
+    ],
+    "builtIn": true
+  },
+  {
+    "id": "tpl-12h-2off",
+    "name": "12-ка со 2 дена слободни",
+    "description": "Прва 12-ка (07:00–19:00), Ноќна 12ч (19:00–07:00), 3-ти ден празно (излез), па 2 дена Неделен одмор (НО).",
+    "days": [
+      {
+        "primaryShiftId": "shift-12-day",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-12-night",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": null,
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      }
+    ],
+    "builtIn": true
+  },
+  {
+    "id": "tpl-8h-weekly",
+    "name": "3 смени (8ч) — Неделна ротација",
+    "description": "5× Прва (06–14) + 2 НО → 5× Втора (14–22) + 2 НО → 5× Трета (22–06) + 2 НО.",
+    "days": [
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-2",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-2",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-2",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-2",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-2",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-3",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-3",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-3",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-3",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-3",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      }
+    ],
+    "builtIn": true
+  },
+  {
+    "id": "tpl-8h-fast",
+    "name": "Брз 3-сменски циклус (I → II → III → НО)",
+    "description": "Прва (06–14), Втора (14–22), Трета (22–06), па 1 ден Неделен одмор (НО).",
+    "days": [
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-2",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-3",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      }
+    ],
+    "builtIn": true
+  },
+  {
+    "id": "tpl-5-2-first",
+    "name": "Работна недела 5+2 (Прва 06–14)",
+    "description": "5 дена Прва смена (06:00–14:00) + 2 дена неделен одмор.",
+    "days": [
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      }
+    ],
+    "builtIn": true
+  },
+  {
+    "id": "tpl-8h-fast-no-rest",
+    "name": "Брз 3-сменски циклус без НО (I → II → III)",
+    "description": "Прва (06–14), Втора (14–22), Трета (22–06) — без неделен одмор.",
+    "days": [
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-2",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-3",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      }
+    ],
+    "builtIn": true
+  },
+  {
+    "id": "tpl-8h-fast-rev",
+    "name": "Обратен 3-сменски циклус (III → II → I → НО)",
+    "description": "Трета (22–06), Втора (14–22), Прва (06–14), па 1 ден Неделен одмор (НО).",
+    "days": [
+      {
+        "primaryShiftId": "shift-3",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-2",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      }
+    ],
+    "builtIn": true
+  },
+  {
+    "id": "tpl-8h-fast-rev-no-rest",
+    "name": "Обратен 3-сменски циклус без НО (III → II → I)",
+    "description": "Трета (22–06), Втора (14–22), Прва (06–14) — без неделен одмор.",
+    "days": [
+      {
+        "primaryShiftId": "shift-3",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-2",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-1",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      }
+    ],
+    "builtIn": true
+  },
+  {
+    "id": "tpl-5-2-admin",
+    "name": "Работна недела Администрација 5+2 (08–16)",
+    "description": "5 дена Прва Администрација (08:00–16:00) + 2 дена Неделен одмор (НО).",
+    "days": [
+      {
+        "primaryShiftId": "shift-admin",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-admin",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-admin",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-admin",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-admin",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      },
+      {
+        "primaryShiftId": "shift-rest",
+        "secondaryShiftId": null,
+        "overtimeHours": 0
+      }
+    ],
+    "builtIn": true
+  }
+]

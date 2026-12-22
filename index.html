@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="mk" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Работен Календар — Смени и Прекувремени</title>
+  <meta name="description" content="Мобилна PWA апликација за работен календар, 8ч и 12ч смени, двојни смени, прекувремени часови и автоматски циклуси со целосна работа без интернет.">
+
+  <!-- PWA & Mobile (Android + iPhone) -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#0f172a" id="themeColorMeta">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Смени">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="./css/styles.css?v=1.18">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Bar -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="" class="brand-logo" width="32" height="32">
+        <div>
+          <h1 class="brand-title">Работен Календар</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn install-pill hidden" id="headerInstallBtn" aria-label="Инсталирај апликација">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4"/>
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+          </svg>
+          <span>Инсталирај</span>
+        </button>
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Промени тема">
+          <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+          </svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="app-main" id="appMain">
+      <!-- TAB 1: CALENDAR -->
+      <section class="tab-view active" id="view-calendar" data-tab="calendar" aria-label="Месечен календар">
+        <!-- Month Switcher -->
+        <div class="month-bar">
+          <button type="button" class="nav-arrow" id="prevMonthBtn" aria-label="Претходен месец">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="month-title-group">
+            <h2 id="currentMonthLabel" class="month-label">Декември 2026</h2>
+            <button type="button" class="today-pill" id="todayBtn">Денес</button>
+          </div>
+          <button type="button" class="nav-arrow" id="nextMonthBtn" aria-label="Следен месец">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <!-- Compact Monthly Summary Strip -->
+        <div class="summary-strip" id="calendarSummaryStrip">
+          <div class="strip-item">
+            <span class="strip-label">Редовни</span>
+            <strong class="strip-value" id="stripRegular">0ч</strong>
+          </div>
+          <div class="strip-item strip-overtime">
+            <span class="strip-label">Прекувремени</span>
+            <strong class="strip-value" id="stripOvertime">0ч</strong>
+          </div>
+          <div class="strip-item">
+            <span class="strip-label">Вкупно</span>
+            <strong class="strip-value" id="stripTotal">0ч</strong>
+          </div>
+          <div class="strip-item">
+            <span class="strip-label">Двојни</span>
+            <strong class="strip-value" id="stripDouble">0</strong>
+          </div>
+        </div>
+
+        <!-- Calendar Card -->
+        <div class="calendar-card" id="calendarTouchArea">
+          <div class="weekdays-row" aria-hidden="true">
+            <span>Пон</span>
+            <span>Вто</span>
+            <span>Сре</span>
+            <span>Чет</span>
+            <span>Пет</span>
+            <span class="wknd">Саб</span>
+            <span class="wknd">Нед</span>
+          </div>
+          <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Денови во месецот"></div>
+        </div>
+
+        <!-- Monthly Required Hours (Fund: Mon-Fri x 8h, excl. weekends & holidays) -->
+        <div class="target-hours-bar" id="calendarTargetBar"></div>
+
+        <!-- Quick Actions Row: Quick Paint + Quick Apply Cycle -->
+        <div class="calendar-toolbar">
+          <button type="button" class="chip-toggle" id="quickPaintToggle" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.622 17.897-10.68-2.913"/><path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z"/></svg>
+            <span>Брз внес</span>
+          </button>
+          <button type="button" class="chip-action" id="quickCycleBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>Примени циклус</span>
+          </button>
+        </div>
+
+        <!-- Quick Paint Palette (Collapsible) -->
+        <div class="quick-paint-bar hidden" id="quickPaintBar">
+          <div class="quick-paint-top">
+            <span class="quick-paint-hint">Допри смена, па допри денови на календарот:</span>
+            <div class="slot-switch" role="group" aria-label="Избор на слот за брз внес">
+              <button type="button" class="slot-btn active" data-slot="primary">Смена 1</button>
+              <button type="button" class="slot-btn" data-slot="extra">+ Дод. смена</button>
+            </div>
+          </div>
+          <div class="quick-paint-chips" id="quickPaintChips"></div>
+        </div>
+
+        <!-- Shift Legend -->
+        <div class="legend-card">
+          <div class="legend-header">
+            <span class="legend-title">Внесени смени во месецот</span>
+            <span class="legend-tip">Допри ден за смени, прекувремени и празник</span>
+          </div>
+          <div class="legend-list" id="calendarLegend"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TEMPLATES & CYCLES -->
+      <section class="tab-view" id="view-templates" data-tab="templates" aria-label="Шаблони и циклуси">
+        <div class="section-header">
+          <div>
+            <h2>Шаблони и циклуси</h2>
+            <p class="section-sub">Автоматски пополни 7 дена, 1 месец или сопствен период.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="addTemplateBtn">+ Нов шаблон</button>
+        </div>
+        <div class="io-toolbar">
+          <button type="button" class="btn btn-secondary btn-sm flex-1" id="exportTemplatesJsonBtn">
+            Извези циклуси (JSON)
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm flex-1" id="importTemplatesJsonBtn">
+            Увези циклуси (JSON)
+          </button>
+        </div>
+        <input type="file" id="importTemplatesFileInput" accept=".json,application/json" class="sr-only">
+        <div class="cards-stack" id="templatesList"></div>
+      </section>
+
+      <!-- TAB 3: SHIFT TYPES -->
+      <section class="tab-view" id="view-shifts" data-tab="shifts" aria-label="Типови смени">
+        <div class="section-header">
+          <div>
+            <h2>Типови смени</h2>
+            <p class="section-sub">Вградени 8ч и 12ч смени — додади, измени или извези како база.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="addShiftBtn">+ Нова смена</button>
+        </div>
+        <div class="io-toolbar">
+          <button type="button" class="btn btn-secondary btn-sm flex-1" id="exportShiftsJsonBtn">
+            Извези смени (JSON)
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm flex-1" id="importShiftsJsonBtn">
+            Увези смени (JSON)
+          </button>
+        </div>
+        <div class="panel-card sunday-rate-card">
+          <div class="sunday-rate-row">
+            <div>
+              <strong>Цена за 1 работен час во Недела (МКД)</strong>
+              <p class="muted-text small">Важи за сите работни и прекувремени часови во недела до 00:00ч.</p>
+            </div>
+            <div class="sunday-rate-controls">
+              <input type="number" id="globalSundayRateInput" min="0" max="100000" step="1" value="0" inputmode="decimal" aria-label="Цена за 1 час во Недела во денари" placeholder="ден./ч">
+              <button type="button" class="btn btn-primary btn-sm" id="saveGlobalSundayRateBtn">Зачувај</button>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="importShiftsFileInput" accept=".json,application/json" class="sr-only">
+        <div class="cards-stack" id="shiftsList"></div>
+      </section>
+
+      <!-- TAB 4: STATISTICS -->
+      <section class="tab-view" id="view-stats" data-tab="stats" aria-label="Статистика и прекувремени">
+        <div class="stats-mode-switch" role="group" aria-label="Период на статистика">
+          <button type="button" class="stats-mode-btn active" data-stats-mode="month">Месечна статистика</button>
+          <button type="button" class="stats-mode-btn" data-stats-mode="year">Цела година</button>
+        </div>
+
+        <div class="month-bar">
+          <button type="button" class="nav-arrow" id="statsPrevMonthBtn" aria-label="Претходен период">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="month-title-group">
+            <h2 id="statsMonthLabel" class="month-label">Декември 2026</h2>
+          </div>
+          <button type="button" class="nav-arrow" id="statsNextMonthBtn" aria-label="Следен период">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="kpi-grid" id="statsKpiGrid"></div>
+
+        <!-- Midnight Carryover Notice (shown when overnight shift crosses month/year boundary) -->
+        <div class="carryover-notice hidden" id="statsCarryoverNotice"></div>
+
+        <!-- Required Work Hours Fund (Mon-Fri x 8h, excl. Sat/Sun & Holidays) -->
+        <div class="panel-card target-panel" id="statsTargetPanel">
+          <div class="panel-head">
+            <h3 id="statsTargetTitle">Потребни работни часови (Фонд)</h3>
+            <span class="status-pill" id="statsTargetBadge">0ч</span>
+          </div>
+          <div class="target-stats-grid" id="statsTargetGrid"></div>
+        </div>
+
+        <!-- Per-Shift Breakdown (above Earnings) -->
+        <div class="panel-card">
+          <div class="panel-head">
+            <h3>Распоред по тип на смена</h3>
+            <button type="button" class="btn btn-ghost btn-xs" id="exportCsvBtn">Извези CSV</button>
+          </div>
+          <div class="breakdown-list" id="shiftBreakdownList"></div>
+        </div>
+
+        <!-- MKD Earnings Panel -->
+        <div class="panel-card earnings-panel" id="earningsPanel">
+          <div class="panel-head">
+            <h3>Заработка (МКД)</h3>
+            <span class="badge-mkd" id="mkdTotalBadge">0 ден.</span>
+          </div>
+          <div class="earnings-grid" id="earningsGrid"></div>
+          <p class="field-hint hidden" id="earningsEmptyHint">Внеси цена за 1 час (МКД) во табот „Смени“ за автоматска пресметка на заработката.</p>
+        </div>
+
+        <!-- Yearly Monthly-Breakdown Panel (visible only in Year mode) -->
+        <div class="panel-card hidden" id="yearlyMonthsPanel">
+          <div class="panel-head">
+            <h3>Преглед по месеци во годината</h3>
+            <span class="muted-text small">Допри месец за детали</span>
+          </div>
+          <div class="year-months-list" id="yearlyMonthsList"></div>
+        </div>
+
+        <!-- Overtime Breakdown Panel (at the very bottom) -->
+        <div class="panel-card overtime-panel" id="overtimeBreakdownCard">
+          <div class="panel-head">
+            <h3>Прекувремени часови (детален преглед)</h3>
+            <span class="badge-ot" id="otTotalBadge">0ч</span>
+          </div>
+          <div class="ot-split-row" id="otSplitRow"></div>
+          <div class="ot-list" id="overtimeDaysList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ABOUT, SETTINGS & LOCAL DATABASE -->
+      <section class="tab-view" id="view-settings" data-tab="settings" aria-label="За Нас, поставки и база">
+        <div class="section-header">
+          <div>
+            <h2>За Нас</h2>
+            <p class="section-sub">Информации за апликацијата, авторите, базата и поставките.</p>
+          </div>
+        </div>
+
+        <!-- About & Authors Card -->
+        <div class="panel-card about-card">
+          <div class="about-hero">
+            <img src="./icons/icon.svg" alt="Работен Календар" class="about-logo" width="48" height="48">
+            <div class="about-hero-text">
+              <h3>Работен Календар</h3>
+              <p class="muted-text small">Мобилен календар за смени, прекувремени часови и пресметка на изработени часови. Истите се за олеснување на работата и сменското работење.</p>
+            </div>
+            <span class="status-pill version-pill">Верзија 1.18.0</span>
+          </div>
+
+          <div class="authors-block">
+            <div class="authors-title">За Авторите</div>
+            <div class="authors-list">
+              <div class="author-item">
+                <strong>Кирил Жежоски</strong>
+                <a href="mailto:kirepp@gmail.com" class="author-email">kirepp@gmail.com</a>
+              </div>
+              <div class="author-item">
+                <strong>Стефан Митаноски</strong>
+                <a href="mailto:stefanmitanoskiii@gmail.com" class="author-email">stefanmitanoskiii@gmail.com</a>
+              </div>
+            </div>
+            <div class="org-badge">ОД ОВР - ПРИЛЕП</div>
+          </div>
+        </div>
+
+        <!-- PWA Install Card -->
+        <div class="panel-card" id="pwaInstallCard">
+          <div class="panel-head">
+            <h3>Инсталација на Android / iPhone</h3>
+            <span class="status-pill" id="pwaModeBadge">Веб режим</span>
+          </div>
+          <p class="muted-text" id="pwaInstallDesc">
+            Инсталирај ја апликацијата на почетниот екран за моментално стартување и работа без интернет.
+          </p>
+          <div id="androidInstallBox" class="hidden">
+            <button type="button" class="btn btn-primary btn-block" id="settingsInstallBtn">
+              Инсталирај на телефон (Android / Chrome)
+            </button>
+          </div>
+          <div id="iosInstallGuide" class="ios-guide">
+            <strong>За iPhone (Safari):</strong>
+            <ol>
+              <li>Отвори ја апликацијата во <b>Safari</b>.</li>
+              <li>Допри го копчето <b>Сподели (Share)</b> долу на средина.</li>
+              <li>Избери <b>Додај на почетен екран (Add to Home Screen)</b>.</li>
+            </ol>
+            <strong>За Android (Chrome):</strong>
+            <ol>
+              <li>Допри го менито <b>⋮</b> горе десно (или копчето „Инсталирај“).</li>
+              <li>Избери <b>Инсталирај апликација / Додај на почетен екран</b>.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Database Backup & Restore -->
+        <div class="panel-card">
+          <div class="panel-head">
+            <h3>База на диск (JSON датотеки)</h3>
+            <span class="status-pill" id="dbEngineBadge">Диск (JSON)</span>
+          </div>
+          <div class="disk-path-box" id="diskPathBox"></div>
+          <div class="db-stats-row" id="dbStatsRow"></div>
+
+          <div class="action-grid">
+            <button type="button" class="btn btn-primary" id="exportJsonBtn">
+              Извези база (JSON)
+            </button>
+            <button type="button" class="btn btn-secondary" id="shareBackupBtn">
+              Сподели резервна копија
+            </button>
+            <button type="button" class="btn btn-secondary" id="importJsonBtn">
+              Увези база (JSON)
+            </button>
+            <button type="button" class="btn btn-ghost" id="exportMonthCsvSettingsBtn">
+              Извези месец (CSV)
+            </button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="sr-only">
+        </div>
+
+        <!-- Appearance & Maintenance -->
+        <div class="panel-card">
+          <div class="panel-head">
+            <h3>Изглед и одржување</h3>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Тема на апликација</strong>
+              <p class="muted-text small">Избери темна или светла тема за дневна/ноќна читливост.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="settingsThemeBtn">Темна</button>
+          </div>
+          <div class="setting-row danger-row">
+            <div>
+              <strong>Врати почетни смени и шаблони</strong>
+              <p class="muted-text small">Ги брише сите внесени денови и ги враќа стандардните смени.</p>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" id="resetDbBtn">Ресетирај</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Главна навигација">
+      <button type="button" class="nav-tab active" data-target="calendar">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="3"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        <span>Календар</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="templates">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+        <span>Циклуси</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="shifts">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+        <span>Смени</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="stats">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 3v18h18"/>
+          <path d="M7 16v-5m5 5V7m5 9v-8"/>
+        </svg>
+        <span>Статистика</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="settings">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 16v-4"/>
+          <path d="M12 8h.01"/>
+        </svg>
+        <span>За Нас</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: DAY EDITOR (Primary Shift + Secondary Shift + Overtime + Note) -->
+  <dialog id="dayDialog" class="sheet-dialog" closedby="any" aria-labelledby="dayDialogTitle">
+    <form id="dayForm" class="sheet-content">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h3 id="dayDialogTitle">Уреди ден</h3>
+          <p id="dayDialogSummary" class="sheet-sub"></p>
+        </div>
+        <button type="button" class="close-btn" data-close-dialog="dayDialog" aria-label="Затвори">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <input type="hidden" id="dayDateInput">
+
+        <div class="field-group">
+          <label class="field-label">1. Прва смена (главна смена)</label>
+          <div class="shift-picker-grid" id="primaryShiftPicker"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label">2. Дополнителни смени на истото поле (опционално)</label>
+            <button type="button" class="link-btn" id="addExtraShiftBtn">+ Додај смена</button>
+          </div>
+          <p class="field-hint">Можеш да додадеш една или повеќе смени во истиот ден (пр. Прва + Втора смена).</p>
+          <div class="extra-shifts-list" id="extraShiftsList"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="overtimeHoursInput">3. Прекувремени сати (посебно од работни смени)</label>
+          <p class="field-hint">Се пресметуваат одделно во статистиката и не влегуваат во редовните работни смени (пр. Прва смена + 5ч).</p>
+          <div class="quick-ot-row" id="quickOtButtons">
+            <button type="button" class="ot-pill" data-ot="0">0ч</button>
+            <button type="button" class="ot-pill" data-ot="1">+1ч</button>
+            <button type="button" class="ot-pill" data-ot="2">+2ч</button>
+            <button type="button" class="ot-pill" data-ot="3">+3ч</button>
+            <button type="button" class="ot-pill" data-ot="4">+4ч</button>
+            <button type="button" class="ot-pill" data-ot="5">+5ч</button>
+            <button type="button" class="ot-pill" data-ot="6">+6ч</button>
+            <button type="button" class="ot-pill" data-ot="8">+8ч</button>
+            <button type="button" class="ot-pill" data-ot="10">+10ч</button>
+            <button type="button" class="ot-pill" data-ot="12">+12ч</button>
+          </div>
+          <div class="input-with-unit">
+            <input type="number" id="overtimeHoursInput" min="0" max="24" step="0.5" value="0" inputmode="decimal">
+            <span>часови прекувремено</span>
+          </div>
+        </div>
+
+        <div class="field-group hidden" id="sundayExtraHoursGroup">
+          <label class="field-label" for="sundayExtraHoursInput">Работни часови во Недела (дополнителни сати)</label>
+          <p class="field-hint">Додај работни часови директно во Недела (до 00:00ч) — се пресметуваат по цената за Недела во денари.</p>
+          <div class="quick-ot-row" id="quickSundayHoursButtons">
+            <button type="button" class="ot-pill" data-sun-h="0">0ч</button>
+            <button type="button" class="ot-pill" data-sun-h="1">+1ч</button>
+            <button type="button" class="ot-pill" data-sun-h="2">+2ч</button>
+            <button type="button" class="ot-pill" data-sun-h="4">+4ч</button>
+            <button type="button" class="ot-pill" data-sun-h="6">+6ч</button>
+            <button type="button" class="ot-pill" data-sun-h="8">+8ч</button>
+            <button type="button" class="ot-pill" data-sun-h="10">+10ч</button>
+            <button type="button" class="ot-pill" data-sun-h="12">+12ч</button>
+          </div>
+          <div class="input-with-unit">
+            <input type="number" id="sundayExtraHoursInput" min="0" max="24" step="0.5" value="0" inputmode="decimal">
+            <span>часови во Недела</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="observed-holiday-note hidden" id="dayObservedHolidayNote"></div>
+          <label class="checkbox-card holiday-toggle-card">
+            <input type="checkbox" id="dayIsHolidayInput">
+            <span>
+              <strong>🎉 Државен празник (неработен ден)</strong>
+              <small>Прикажува иконче за прослава до датумот и не се брои во потребните работни часови (ако паѓа во недела, и понеделникот е неработен).</small>
+            </span>
+          </label>
+          <input type="text" id="dayHolidayNameInput" class="hidden" maxlength="60" placeholder="Име на празник (пр. Нова Година, Илинден, Велигден...)">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="dayNoteInput">Забелешка (опционално)</label>
+          <input type="text" id="dayNoteInput" maxlength="140" placeholder="Пр. Продолжив втора смена, замена за колега...">
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-danger-ghost" id="clearDayBtn">Исчисти</button>
+        <button type="submit" class="btn btn-primary flex-1">Зачувај ден</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 2: APPLY CYCLE TEMPLATE -->
+  <dialog id="applyCycleDialog" class="sheet-dialog" closedby="any" aria-labelledby="applyCycleTitle">
+    <form id="applyCycleForm" class="sheet-content">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h3 id="applyCycleTitle">Примени циклус на смени</h3>
+          <p class="sheet-sub">Автоматско пополнување на календарот</p>
+        </div>
+        <button type="button" class="close-btn" data-close-dialog="applyCycleDialog" aria-label="Затвори">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="field-group">
+          <label class="field-label" for="applyTemplateSelect">Избери шаблон / циклус</label>
+          <select id="applyTemplateSelect" required></select>
+        </div>
+
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label" for="applyStartDate">Почетен датум</label>
+            <input type="date" id="applyStartDate" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="applyOffsetSelect">Почни од ден во циклус</label>
+            <select id="applyOffsetSelect"></select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Времетраење</label>
+          <div class="duration-pills" id="durationPills">
+            <button type="button" class="dur-pill" data-duration="7">Следни 7 дена</button>
+            <button type="button" class="dur-pill" data-duration="14">Следни 14 дена</button>
+            <button type="button" class="dur-pill active" data-duration="30">Следни 30 дена (1 мес.)</button>
+            <button type="button" class="dur-pill" data-duration="eom">До крај на месец</button>
+            <button type="button" class="dur-pill" data-duration="90">3 месеци (90 дена)</button>
+            <button type="button" class="dur-pill" data-duration="custom">До датум...</button>
+          </div>
+        </div>
+
+        <div class="field-group hidden" id="customEndDateGroup">
+          <label class="field-label" for="applyEndDate">Краен датум (вклучително)</label>
+          <input type="date" id="applyEndDate">
+        </div>
+
+        <label class="checkbox-card">
+          <input type="checkbox" id="applyOverwriteInput" checked>
+          <span>
+            <strong>Препиши веќе внесени денови</strong>
+            <small>Ако е исклучено, ќе се пополнат само празните полиња.</small>
+          </span>
+        </label>
+
+        <div class="preview-box">
+          <div class="preview-title">Преглед на првите денови:</div>
+          <div class="preview-strip" id="cyclePreviewStrip"></div>
+          <div class="preview-count" id="cyclePreviewCount"></div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-ghost" data-close-dialog="applyCycleDialog">Откажи</button>
+        <button type="submit" class="btn btn-primary flex-1">Примени на календар</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 3: CREATE / EDIT SHIFT TYPE -->
+  <dialog id="shiftDialog" class="sheet-dialog" closedby="any" aria-labelledby="shiftDialogTitle">
+    <form id="shiftForm" class="sheet-content">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h3 id="shiftDialogTitle">Нова смена</h3>
+          <p class="sheet-sub">Дефинирај име, работно време и боја</p>
+        </div>
+        <button type="button" class="close-btn" data-close-dialog="shiftDialog" aria-label="Затвори">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <input type="hidden" id="shiftIdInput">
+
+        <div class="two-col-wide">
+          <div class="field-group">
+            <label class="field-label" for="shiftNameInput">Име на смена</label>
+            <input type="text" id="shiftNameInput" required maxlength="40" placeholder="Пр. Прва 12-ка, Дежурство...">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="shiftCodeInput">Кратенка</label>
+            <input type="text" id="shiftCodeInput" required maxlength="5" placeholder="I AD">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="shiftCategoryInput">Категорија</label>
+          <select id="shiftCategoryInput">
+            <option value="work">Работна смена (редовни часови)</option>
+            <option value="overtime">Прекувремени сати (посебно од работни смени)</option>
+            <option value="rest">Неделен одмор / Слободен ден</option>
+            <option value="leave">Отсуство (Годишен одмор / Боледување / КРВ)</option>
+          </select>
+        </div>
+
+        <div class="two-col" id="shiftTimeRow">
+          <div class="field-group">
+            <label class="field-label" for="shiftStartInput">Почеток</label>
+            <input type="time" id="shiftStartInput" value="07:00">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="shiftEndInput">Крај</label>
+            <input type="time" id="shiftEndInput" value="19:00">
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field-group">
+            <label class="field-label" for="shiftDurationInput">Времетраење (часови)</label>
+            <input type="number" id="shiftDurationInput" min="0" max="24" step="0.5" value="12" inputmode="decimal">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Ноќни часови (22:00–06:00)</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="shiftIsNightInput">
+              <span id="shiftNightPreviewLabel">Ноќна смена</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="two-col" id="shiftRatesRow">
+          <div class="field-group">
+            <label class="field-label" for="shiftHourlyRateInput">Цена за 1 час (МКД)</label>
+            <input type="number" id="shiftHourlyRateInput" min="0" max="100000" step="1" value="0" inputmode="decimal" placeholder="пр. 250">
+          </div>
+          <div class="field-group" id="shiftNightRateGroup">
+            <label class="field-label" for="shiftNightRateInput">Ноќен час 22–06 (МКД)</label>
+            <input type="number" id="shiftNightRateInput" min="0" max="100000" step="1" value="0" inputmode="decimal" placeholder="опционално">
+          </div>
+        </div>
+        <div class="field-group" id="shiftSundayRateGroup">
+          <label class="field-label" for="shiftSundayRateInput">Час во Недела (МКД — опционално)</label>
+          <input type="number" id="shiftSundayRateInput" min="0" max="100000" step="1" value="0" inputmode="decimal" placeholder="0 = користи општа цена за Недела">
+        </div>
+        <p class="field-hint" id="shiftRateHint">За ноќни часови се пресметува само 22:00–06:00. За Недела важи цената во Недела до 00:00ч.</p>
+
+        <div class="field-group">
+          <label class="field-label">Боја на смена</label>
+          <div class="color-palette" id="shiftColorPalette"></div>
+          <input type="color" id="shiftColorInput" value="#14b8a6" class="color-custom-input" aria-label="Избери сопствена боја">
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-danger-ghost hidden" id="deleteShiftBtn">Избриши</button>
+        <button type="submit" class="btn btn-primary flex-1">Зачувај смена</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 4: CREATE / EDIT TEMPLATE -->
+  <dialog id="templateDialog" class="sheet-dialog" closedby="any" aria-labelledby="templateDialogTitle">
+    <form id="templateForm" class="sheet-content">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h3 id="templateDialogTitle">Нов шаблон / циклус</h3>
+          <p class="sheet-sub">Подреди редослед на смени што се повторува</p>
+        </div>
+        <button type="button" class="close-btn" data-close-dialog="templateDialog" aria-label="Затвори">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <input type="hidden" id="templateIdInput">
+
+        <div class="field-group">
+          <label class="field-label" for="templateNameInput">Име на циклус</label>
+          <input type="text" id="templateNameInput" required maxlength="60" placeholder="Пр. 12-ка со 2 дена слободни">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="templateDescInput">Опис (опционално)</label>
+          <input type="text" id="templateDescInput" maxlength="120" placeholder="Пр. 07-19, 19-07, па два дена слободни">
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label">Редослед по денови (<span id="tplDaysCount">0</span> дена)</label>
+            <button type="button" class="link-btn" id="tplAddDayBtn">+ Додај ден</button>
+          </div>
+          <div class="tpl-days-builder" id="tplDaysBuilder"></div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-danger-ghost hidden" id="deleteTemplateBtn">Избриши</button>
+        <button type="submit" class="btn btn-primary flex-1">Зачувај шаблон</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 5: IMPORT CONFIRMATION -->
+  <dialog id="importDialog" class="sheet-dialog" closedby="any" aria-labelledby="importDialogTitle">
+    <div class="sheet-content">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h3 id="importDialogTitle">Увоз на локална база</h3>
+          <p class="sheet-sub">Преглед на податоците пред увоз</p>
+        </div>
+        <button type="button" class="close-btn" data-close-dialog="importDialog" aria-label="Затвори">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="import-summary-box" id="importSummaryBox"></div>
+
+        <div class="field-group">
+          <label class="field-label">Начин на увоз</label>
+          <label class="radio-card">
+            <input type="radio" name="importMode" value="merge" checked>
+            <span>
+              <strong>Спој со постоечки податоци (препорачано)</strong>
+              <small>Ги задржува постоечките денови и ги додава/ажурира увезените.</small>
+            </span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="importMode" value="replace">
+            <span>
+              <strong>Замени цела база</strong>
+              <small>Ја чисти моменталната база и ја поставува само содржината од датотеката.</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-ghost" data-close-dialog="importDialog">Откажи</button>
+        <button type="button" class="btn btn-primary flex-1" id="confirmImportBtn">Увези податоци</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js?v=1.18"></script>
+</body>
+</html>
