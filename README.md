@@ -25,8 +25,8 @@
    - `.nojekyll`
    - `.gitignore`
    - `README.md`
-   - папките: `css/`, `js/`, `icons/` *(и по желба `.github/`)*
-   - *(Не ја качувај папката `data/` — таа ги содржи твоите приватни локални смени.)*
+   - папките: `css/`, `js/`, `icons/`, `data/` *(од `data/` качи ги `shifts.json`, `templates.json` и `holidays.json`, а не го качувај `entries.json` ако не сакаш да се објават твоите лични внесени денови)*
+   - *(и по желба `.github/`)*
 4. Кликни **`Commit changes`**.
 5. Вклучи **GitHub Pages**:
    - Оди во **Settings → Pages**

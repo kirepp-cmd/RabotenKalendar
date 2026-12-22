@@ -155,11 +155,30 @@ class HybridDB {
     });
   }
 
+  async #fetchStaticSeed(url, fallback) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json) && json.length > 0) return json;
+      }
+    } catch {
+      // fallback to bundled defaults
+    }
+    return structuredClone(fallback);
+  }
+
   async #idbSeedDefaults() {
+    const [shifts, templates, holidays] = await Promise.all([
+      this.#fetchStaticSeed('./data/shifts.json', DEFAULT_SHIFTS),
+      this.#fetchStaticSeed('./data/templates.json', DEFAULT_TEMPLATES),
+      this.#fetchStaticSeed('./data/holidays.json', DEFAULT_HOLIDAYS)
+    ]);
+
     await Promise.all([
-      this.#idbPutMany('shifts', structuredClone(DEFAULT_SHIFTS)),
-      this.#idbPutMany('templates', structuredClone(DEFAULT_TEMPLATES)),
-      this.#idbPutMany('holidays', structuredClone(DEFAULT_HOLIDAYS)),
+      this.#idbPutMany('shifts', shifts),
+      this.#idbPutMany('templates', templates),
+      this.#idbPutMany('holidays', holidays),
       this.#idbSetMeta('seeded', true),
       this.#idbSetMeta('theme', (await this.#idbGetMeta('theme')) || 'dark'),
       this.#idbSetMeta('sundayHourlyRate', Number(await this.#idbGetMeta('sundayHourlyRate')) || 0)
