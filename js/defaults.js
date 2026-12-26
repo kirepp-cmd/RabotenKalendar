@@ -294,6 +294,38 @@ export const DEFAULT_TEMPLATES = [
     builtIn: true
   },
   {
+    id: 'tpl-8h-double',
+    name: 'Сменски циклус по 2 смени (I-I → II-II → III-III → НО-НО)',
+    description: '2× Прва (06–14), 2× Втора (14–22), 2× Трета (22–06), 2× Неделен одмор (НО).',
+    days: [
+      { primaryShiftId: 'shift-1', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-1', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-2', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-2', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-3', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-3', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-rest', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-rest', secondaryShiftId: null, overtimeHours: 0 }
+    ],
+    builtIn: true
+  },
+  {
+    id: 'tpl-8h-double-rev',
+    name: 'Обратен циклус по 2 смени (III-III → II-II → I-I → НО-НО)',
+    description: '2× Трета (22–06), 2× Втора (14–22), 2× Прва (06–14), 2× Неделен одмор (НО).',
+    days: [
+      { primaryShiftId: 'shift-3', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-3', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-2', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-2', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-1', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-1', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-rest', secondaryShiftId: null, overtimeHours: 0 },
+      { primaryShiftId: 'shift-rest', secondaryShiftId: null, overtimeHours: 0 }
+    ],
+    builtIn: true
+  },
+  {
     id: 'tpl-5-2-first',
     name: 'Работна недела 5+2 (Прва 06–14)',
     description: '5 дена Прва смена (06:00–14:00) + 2 дена неделен одмор.',

@@ -1,10 +1,12 @@
-const CACHE_NAME = 'raboten-kalendar-v1.19.0';
+const CACHE_NAME = 'raboten-kalendar-v1.30.0';
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './privacy.html',
   './manifest.webmanifest',
   './css/styles.css',
   './js/app.js',
+  './js/calculator.js',
   './js/calendar.js',
   './js/db.js',
   './js/defaults.js',
@@ -13,7 +15,10 @@ const PRECACHE_URLS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './data/shifts.json',
+  './data/templates.json',
+  './data/holidays.json'
 ];
 
 self.addEventListener('install', (event) => {

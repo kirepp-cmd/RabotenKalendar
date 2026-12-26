@@ -294,13 +294,20 @@ async function handleApiRequest(req, res, pathname) {
           atomicWriteJSON(STORE_FILES.holidays, nextHolidays)
         ]);
 
-        if (clean.settings?.theme || clean.settings?.sundayHourlyRate !== undefined) {
+        if (
+          clean.settings?.theme ||
+          clean.settings?.sundayHourlyRate !== undefined ||
+          Array.isArray(clean.settings?.calculatorPresets)
+        ) {
           const curMeta = (await readJSONOrNull(STORE_FILES.meta)) || {};
           await atomicWriteJSON(STORE_FILES.meta, {
             ...curMeta,
             ...(clean.settings.theme ? { theme: clean.settings.theme } : {}),
             ...(clean.settings.sundayHourlyRate !== undefined
               ? { sundayHourlyRate: Math.max(0, Number(clean.settings.sundayHourlyRate) || 0) }
+              : {}),
+            ...(Array.isArray(clean.settings.calculatorPresets)
+              ? { calculatorPresets: clean.settings.calculatorPresets }
               : {})
           });
         }
