@@ -23,6 +23,14 @@ import {
   parseDateISO
 } from './calendar.js';
 import { initPWA } from './pwa.js';
+import {
+  BENEFICIATED_PRESETS,
+  EARNING_ROW_DEFS,
+  MVR_EXAMPLE_PRESETS,
+  calculateMvrPayroll,
+  createDefaultCalculatorInput,
+  extractCalendarHoursForCalculator
+} from './calculator.js';
 
 const COLOR_SWATCHES = [
   '#3b82f6', '#0ea5e9', '#14b8a6', '#10b981',
@@ -38,9 +46,14 @@ const state = {
   theme: 'dark',
   sundayHourlyRate: 0,
   activeTab: 'calendar',
-  statsMode: 'month', // 'month' | 'year'
+  statsMode: 'month', // 'month' | 'year' | 'calculator'
   viewYear: new Date().getFullYear(),
   viewMonth: new Date().getMonth(),
+  // MVR Salary Calculator state
+  calcInput: createDefaultCalculatorInput(),
+  calcActivePresetId: 'mvr-10-2026',
+  calcUserPresets: [], // [{ id, number, title, createdAt, input }]
+  calcInitializedUI: false,
   // Quick paint
   quickPaintEnabled: false,
   quickPaintSlot: 'primary', // 'primary' | 'extra'
@@ -1199,14 +1212,24 @@ async function deleteCurrentShift() {
 }
 
 // ======================================================
-// RENDER: STATISTICS (MONTHLY + FULL-YEAR WITH OVERTIME)
+// RENDER: STATISTICS (MONTHLY + FULL-YEAR) & CALCULATOR
 // ======================================================
 function renderStats() {
+  const isCalc = state.statsMode === 'calculator';
   const isYear = state.statsMode === 'year';
 
   document.querySelectorAll('.stats-mode-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.statsMode === state.statsMode);
   });
+
+  document.getElementById('statsReportSection')?.classList.toggle('hidden', isCalc);
+  document.getElementById('statsCalculatorSection')?.classList.toggle('hidden', !isCalc);
+
+  if (isCalc) {
+    renderCalculator({ syncAllInputs: !state.calcInitializedUI });
+    state.calcInitializedUI = true;
+    return;
+  }
 
   document.getElementById('statsMonthLabel').textContent = isYear
     ? `${state.viewYear} година (цела година)`
@@ -1424,6 +1447,597 @@ function renderStats() {
 }
 
 // ======================================================
+// MVR SALARY CALCULATOR (BRUTO / NETO / PIOM BENEFICIATED)
+// ======================================================
+function initCalculatorStaticUI() {
+  const benSelect = document.getElementById('calcBeneficiatedSelect');
+  if (benSelect && benSelect.options.length === 0) {
+    benSelect.innerHTML = BENEFICIATED_PRESETS.map((p) => (
+      `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`
+    )).join('');
+  }
+
+  const pullMonthSel = document.getElementById('calcPullMonthSelect');
+  if (pullMonthSel && pullMonthSel.options.length === 0) {
+    pullMonthSel.innerHTML = MK_MONTHS.map((name, idx) => (
+      `<option value="${idx}">${escapeHtml(name)}</option>`
+    )).join('');
+    pullMonthSel.value = String(state.viewMonth);
+  }
+
+  const pullYearSel = document.getElementById('calcPullYearSelect');
+  if (pullYearSel) {
+    const yearsSet = new Set([2025, 2026, 2027, 2028, state.viewYear]);
+    for (const dateISO of state.entriesMap.keys()) {
+      const y = Number(dateISO.slice(0, 4));
+      if (y >= 2020 && y <= 2040) yearsSet.add(y);
+    }
+    const sortedYears = Array.from(yearsSet).sort((a, b) => a - b);
+    const prevVal = pullYearSel.value;
+    pullYearSel.innerHTML = sortedYears.map((y) => `<option value="${y}">${y}</option>`).join('');
+    pullYearSel.value = prevVal && yearsSet.has(Number(prevVal)) ? prevVal : String(state.viewYear);
+  }
+
+  const presetsGrid = document.getElementById('calcPresetsGrid');
+  if (presetsGrid && presetsGrid.children.length === 0) {
+    presetsGrid.innerHTML = MVR_EXAMPLE_PRESETS.map((preset, idx) => {
+      const monthTag = preset.title.split('·')[1]?.trim() || preset.title;
+      const payoutOnly = preset.summaryBadge.split('Испл.')[1]?.trim() || preset.summaryBadge;
+      return `
+        <button type="button" class="calc-preset-btn compact-mvr" data-calc-preset="${escapeHtml(preset.id)}" title="${escapeHtml(preset.subtitle)}">
+          <span class="calc-preset-num">Пример ${idx + 1}</span>
+          <span class="calc-preset-title">${escapeHtml(monthTag)}</span>
+          <span class="calc-preset-badge">${escapeHtml(payoutOnly)}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  const earnList = document.getElementById('calcEarningsList');
+  if (earnList && earnList.children.length === 0) {
+    earnList.innerHTML = EARNING_ROW_DEFS.map((def) => `
+      <div class="calc-earn-card" data-earn-card="${escapeHtml(def.key)}">
+        <div class="calc-earn-top">
+          <span class="calc-earn-label">${escapeHtml(def.label)}</span>
+          <strong class="calc-earn-amount" data-earn-amt="${escapeHtml(def.key)}">0 ден.</strong>
+        </div>
+        <div class="calc-earn-inputs">
+          <div class="calc-mini-field">
+            <label for="calcHrs_${escapeHtml(def.key)}">Часови</label>
+            <input type="number" id="calcHrs_${escapeHtml(def.key)}" data-calc-hrs="${escapeHtml(def.key)}" min="0" max="400" step="0.5" inputmode="decimal">
+          </div>
+          <div class="calc-mini-field">
+            <label for="calcPct_${escapeHtml(def.key)}">Стапка (%)</label>
+            <input type="number" id="calcPct_${escapeHtml(def.key)}" data-calc-pct="${escapeHtml(def.key)}" min="0" max="500" step="1" inputmode="decimal">
+          </div>
+          <div class="calc-mini-field">
+            <label for="calcRate_${escapeHtml(def.key)}">
+              <span>Цена/час (МКД)</span>
+              <button type="button" class="rate-reset-btn hidden" data-calc-rate-reset="${escapeHtml(def.key)}" title="Врати автоматска цена">↺</button>
+            </label>
+            <input type="number" id="calcRate_${escapeHtml(def.key)}" data-calc-rate="${escapeHtml(def.key)}" min="0" max="100000" step="0.01" inputmode="decimal">
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function syncCalculatorInputsFromState() {
+  const inp = state.calcInput;
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = String(val ?? 0);
+  };
+
+  setVal('calcBaseSalaryInput', inp.baseSalaryNoPast);
+  setVal('calcPastYearsInput', inp.pastServiceYears ?? Math.round((Number(inp.pastServicePercent) || 0) * 2));
+  setVal('calcPastPercentInput', inp.pastServicePercent);
+  setVal('calcEffFundInput', inp.effectiveFundHours);
+  setVal('calcAllowFundInput', inp.allowanceFundHours);
+
+  setVal('calcPiomRateInput', inp.piomRate);
+  setVal('calcHealthRateInput', inp.healthRate);
+  setVal('calcInjuryRateInput', inp.injuryRate);
+  setVal('calcEmploymentRateInput', inp.employmentRate);
+  setVal('calcBeneficiatedSelect', inp.beneficiatedId || '12/16');
+  setVal('calcBeneficiatedRateInput', inp.beneficiatedRate);
+
+  setVal('calcUnionSSPctInput', inp.unionSSPercent);
+  setVal('calcUnionSPMInput', inp.unionSPM);
+  setVal('calcUnionNSPPctInput', inp.unionNSPPercent);
+  setVal('calcOtherDedInput', inp.otherDeductions);
+
+  for (const def of EARNING_ROW_DEFS) {
+    setVal(`calcHrs_${def.key}`, inp.hours?.[def.key] ?? 0);
+    setVal(`calcPct_${def.key}`, inp.percents?.[def.key] ?? def.defaultPercent);
+  }
+}
+
+function renderUserCalculatorPresets() {
+  const section = document.getElementById('calcUserPresetsSection');
+  const grid = document.getElementById('calcUserPresetsGrid');
+  if (!section || !grid) return;
+
+  if (!Array.isArray(state.calcUserPresets) || state.calcUserPresets.length === 0) {
+    section.classList.add('hidden');
+    grid.innerHTML = '';
+    return;
+  }
+
+  section.classList.remove('hidden');
+  grid.innerHTML = state.calcUserPresets.map((preset) => {
+    const preview = calculateMvrPayroll(preset.input);
+    const active = preset.id === state.calcActivePresetId ? 'active' : '';
+    const hrsEff = preset.input?.hours?.effective ?? 0;
+    const hrsVac = preset.input?.hours?.vacation ?? 0;
+    const hrsOt = preset.input?.hours?.overtime ?? 0;
+    const subParts = [
+      `Основа: ${formatMKD(preview.monthlyGrossBase)}`,
+      `Мин. труд: ${preset.input?.pastServicePercent ?? 0}%`,
+      `${hrsEff}ч ефект.`
+    ];
+    if (hrsVac > 0) subParts.push(`${hrsVac}ч ГО`);
+    if (hrsOt > 0) subParts.push(`${hrsOt}ч прек.`);
+
+    return `
+      <div class="calc-user-preset-row">
+        <button type="button" class="calc-preset-btn compact-user ${active}" data-calc-user-preset="${escapeHtml(preset.id)}" title="${escapeHtml(subParts.join(' · '))}">
+          <span class="compact-user-main">
+            <span class="calc-preset-title">${escapeHtml(preset.title)}</span>
+            <span class="calc-preset-badge">${formatMKD(preview.totalPayout)}</span>
+          </span>
+          <span class="calc-preset-sub compact-user-sub">${escapeHtml(subParts.join(' · '))}</span>
+        </button>
+        <button type="button" class="calc-user-preset-exp" data-calc-user-exp="${escapeHtml(preset.id)}" aria-label="Извези ${escapeHtml(preset.title)}" title="Извези пример (JSON)">JSON</button>
+        <button type="button" class="calc-user-preset-del" data-calc-user-del="${escapeHtml(preset.id)}" aria-label="Избриши ${escapeHtml(preset.title)}" title="Избриши пример">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderCalculator({ syncAllInputs = false } = {}) {
+  initCalculatorStaticUI();
+  if (syncAllInputs) {
+    syncCalculatorInputsFromState();
+  }
+
+  const res = calculateMvrPayroll(state.calcInput);
+
+  // Active preset highlight (built-in or user-saved)
+  const badgeEl = document.getElementById('calcActivePresetBadge');
+  const activeBuiltIn = MVR_EXAMPLE_PRESETS.find((p) => p.id === state.calcActivePresetId);
+  const activeUser = state.calcUserPresets.find((p) => p.id === state.calcActivePresetId);
+  if (badgeEl) {
+    if (activeBuiltIn) badgeEl.textContent = activeBuiltIn.title.split('·')[0].trim();
+    else if (activeUser) badgeEl.textContent = `Корисник ${activeUser.number ?? ''}`.trim();
+    else badgeEl.textContent = 'Прилагодено';
+  }
+  const activeNoteEl = document.getElementById('calcPresetActiveNote');
+  if (activeNoteEl) {
+    if (activeBuiltIn) {
+      activeNoteEl.textContent = `${activeBuiltIn.title}: ${activeBuiltIn.subtitle}`;
+      activeNoteEl.classList.remove('hidden');
+    } else {
+      activeNoteEl.classList.add('hidden');
+    }
+  }
+  document.querySelectorAll('[data-calc-preset]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.calcPreset === state.calcActivePresetId);
+  });
+  renderUserCalculatorPresets();
+
+  // Top 4 Hero KPI cards
+  document.getElementById('calcHeroGrid').innerHTML = `
+    <div class="calc-hero-card">
+      <div class="kpi-label">Вкупно Бруто</div>
+      <div class="kpi-value">${formatMKD(res.totalBruto)}</div>
+      <div class="kpi-sub">Придонеси: ${formatMKD(res.contributions.total)}</div>
+    </div>
+    <div class="calc-hero-card">
+      <div class="kpi-label">Вкупно Нето плата</div>
+      <div class="kpi-value">${formatMKD(res.totalNeto)}</div>
+      <div class="kpi-sub">Данок: ${formatMKD(res.tax.amount)}</div>
+    </div>
+    <div class="calc-hero-card hero-payout">
+      <div class="kpi-label">Вкупно за исплата</div>
+      <div class="kpi-value">${formatMKD(res.totalPayout)}</div>
+      <div class="kpi-sub">Задршки: −${formatMKD(res.deductions.total)}</div>
+    </div>
+    <div class="calc-hero-card hero-ben">
+      <div class="kpi-label">ПИОМ Бенефициран (${escapeHtml(res.beneficiated.id)})</div>
+      <div class="kpi-value">${formatMKD(res.beneficiated.amount)}</div>
+      <div class="kpi-sub">${res.beneficiated.rate}% (на товар на МВР)</div>
+    </div>
+  `;
+
+  // Section 1 live summaries
+  document.getElementById('calcMonthlyBaseBadge').textContent = formatMKD(res.monthlyGrossBase);
+  document.getElementById('calcPastSummary').innerHTML = `
+    <span>Минат труд (+${res.pastServicePercent}%): <strong>+${formatMKD(res.pastServiceAmount)}</strong></span>
+    <span>Месечна основа: <strong>${formatMKD(res.monthlyGrossBase)}</strong></span>
+  `;
+  document.getElementById('calcAutoRatesNote').innerHTML = `
+    Автоматска саатница: <strong>${formatMKD(res.autoEffectiveHourly)}/ч</strong> (ефективна / ${res.effectiveFundHours}ч) •
+    <strong>${formatMKD(res.autoAllowanceHourly)}/ч</strong> (основа за надоместоци / ${res.allowanceFundHours}ч)
+  `;
+
+  // Section 2 live row amounts & rate inputs (never overwrite currently focused input!)
+  const activeEl = document.activeElement;
+  for (const row of res.earningRows) {
+    const card = document.querySelector(`[data-earn-card="${row.key}"]`);
+    card?.classList.toggle('has-hours', row.hours > 0);
+
+    const amtEl = document.querySelector(`[data-earn-amt="${row.key}"]`);
+    if (amtEl) amtEl.textContent = formatMKD(row.amount);
+
+    const rateInput = document.getElementById(`calcRate_${row.key}`);
+    if (rateInput) {
+      rateInput.classList.toggle('custom-rate-active', row.hasCustomRate);
+      if (rateInput !== activeEl) {
+        rateInput.value = String(row.appliedHourlyRate);
+      }
+    }
+
+    const resetBtn = document.querySelector(`[data-calc-rate-reset="${row.key}"]`);
+    resetBtn?.classList.toggle('hidden', !row.hasCustomRate);
+  }
+  document.getElementById('calcBrutoTotalVal').textContent = formatMKD(res.totalBruto);
+
+  // Section 3 contributions & beneficiated PIOM
+  document.getElementById('calcContribPctBadge').textContent = `${res.contributions.totalPercent.toFixed(2)}%`;
+  document.getElementById('calcPiomAmt').textContent = formatMKD(res.contributions.piom.amount);
+  document.getElementById('calcHealthAmt').textContent = formatMKD(res.contributions.health.amount);
+  document.getElementById('calcInjuryAmt').textContent = formatMKD(res.contributions.injury.amount);
+  document.getElementById('calcEmploymentAmt').textContent = formatMKD(res.contributions.employment.amount);
+  document.getElementById('calcContribTotalVal').textContent = formatMKD(res.contributions.total);
+  document.getElementById('calcBeneficiatedAmt').textContent = formatMKD(res.beneficiated.amount);
+  document.getElementById('calcEmployerCostVal').textContent = formatMKD(res.totalEmployerCost);
+
+  // Section 4 fixed tax readout, deductions & official payslip summary
+  const taxAmtEl = document.getElementById('calcFixedTaxAmount');
+  if (taxAmtEl) taxAmtEl.textContent = formatMKD(res.tax.amount);
+  const taxableSubEl = document.getElementById('calcTaxableBaseSub');
+  if (taxableSubEl) taxableSubEl.textContent = `Основица по ослоб.: ${formatMKD(res.tax.taxableAmount)}`;
+
+  document.getElementById('calcUnionSSAmt').textContent = formatMKD(res.deductions.unionSS);
+  document.getElementById('calcUnionSPMAmt').textContent = formatMKD(res.deductions.unionSPM);
+  document.getElementById('calcUnionNSPAmt').textContent = formatMKD(res.deductions.unionNSP);
+  document.getElementById('calcOtherDedAmt').textContent = formatMKD(res.deductions.other);
+
+  document.getElementById('calcPayslipSummary').innerHTML = `
+    <div class="payslip-line">
+      <span>Вкупно Бруто заработка</span>
+      <strong>${formatMKD(res.totalBruto)}</strong>
+    </div>
+    <div class="payslip-line">
+      <span>Вкупно придонеси (${res.contributions.totalPercent.toFixed(2)}%)</span>
+      <strong>− ${formatMKD(res.contributions.total)}</strong>
+    </div>
+    <div class="payslip-line divider">
+      <span>Основица за персонален данок</span>
+      <strong>${formatMKD(res.tax.taxBase)}</strong>
+    </div>
+    <div class="payslip-line">
+      <span>Даночно ослободување</span>
+      <span>${formatMKD(res.tax.exemption)}</span>
+    </div>
+    <div class="payslip-line">
+      <span>Персонален данок (${res.tax.rate}%)</span>
+      <strong>− ${formatMKD(res.tax.amount)}</strong>
+    </div>
+    <div class="payslip-line divider neto-line">
+      <span>ВКУПНО НЕТО ПЛАТА</span>
+      <strong>${formatMKD(res.totalNeto)}</strong>
+    </div>
+    <div class="payslip-line">
+      <span>Вкупно други задршки</span>
+      <strong>− ${formatMKD(res.deductions.total)}</strong>
+    </div>
+    <div class="payslip-line payout-line">
+      <span>ВКУПНО ЗА ИСПЛАТА</span>
+      <strong>${formatMKD(res.totalPayout)}</strong>
+    </div>
+    <div class="payslip-line ben-info-line">
+      <span>ПИОМ Бенефициран стаж (${escapeHtml(res.beneficiated.id)} · ${res.beneficiated.rate}% — на товар на МВР)</span>
+      <strong>${formatMKD(res.beneficiated.amount)}</strong>
+    </div>
+  `;
+}
+
+function bindCalculatorEvents() {
+  initCalculatorStaticUI();
+
+  // Preset example buttons
+  document.getElementById('calcPresetsGrid')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-calc-preset]');
+    if (!btn) return;
+    const preset = MVR_EXAMPLE_PRESETS.find((p) => p.id === btn.dataset.calcPreset);
+    if (!preset) return;
+    state.calcInput = structuredClone(preset.input);
+    state.calcActivePresetId = preset.id;
+    renderCalculator({ syncAllInputs: true });
+    showToast(`Вчитан е ${preset.title}`);
+  });
+
+  // Saved user presets (load, export single JSON, delete)
+  document.getElementById('calcUserPresetsGrid')?.addEventListener('click', async (e) => {
+    const expBtn = e.target.closest('[data-calc-user-exp]');
+    if (expBtn) {
+      const preset = state.calcUserPresets.find((p) => p.id === expBtn.dataset.calcUserExp);
+      if (!preset) return;
+      const payload = {
+        app: 'RabotenKalendar',
+        exportType: 'calculatorPresets',
+        exportedAt: new Date().toISOString(),
+        presets: [preset]
+      };
+      const safeName = preset.title.replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-|-$/g, '') || 'primer';
+      const filename = `kalkulator-${safeName}-${getTodayISO()}.json`;
+      downloadFile(filename, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+      showToast(`Извезен е примерот „${preset.title}“ (${filename}).`);
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-calc-user-del]');
+    if (delBtn) {
+      const id = delBtn.dataset.calcUserDel;
+      state.calcUserPresets = state.calcUserPresets.filter((p) => p.id !== id);
+      if (state.calcActivePresetId === id) state.calcActivePresetId = null;
+      await db.setMeta('calculatorPresets', state.calcUserPresets);
+      renderCalculator();
+      showToast('Зачуваниот пример е избришан.');
+      return;
+    }
+
+    const loadBtn = e.target.closest('[data-calc-user-preset]');
+    if (!loadBtn) return;
+    const preset = state.calcUserPresets.find((p) => p.id === loadBtn.dataset.calcUserPreset);
+    if (!preset) return;
+    state.calcInput = structuredClone(preset.input);
+    state.calcActivePresetId = preset.id;
+    renderCalculator({ syncAllInputs: true });
+    showToast(`Вчитан е ${preset.title}`);
+  });
+
+  // Export all saved calculator presets (or current form if none saved yet)
+  document.getElementById('calcExportPresetsBtn')?.addEventListener('click', () => {
+    const listToExport = state.calcUserPresets.length > 0
+      ? state.calcUserPresets
+      : [{
+          id: `user-preset-${Date.now()}`,
+          number: 1,
+          title: document.getElementById('calcPresetNameInput')?.value.trim() || 'Тековна пресметка МВР',
+          createdAt: new Date().toISOString(),
+          input: structuredClone(state.calcInput)
+        }];
+
+    const payload = {
+      app: 'RabotenKalendar',
+      exportType: 'calculatorPresets',
+      exportedAt: new Date().toISOString(),
+      presets: listToExport
+    };
+    const filename = `kalkulator-primeri-${getTodayISO()}.json`;
+    downloadFile(filename, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+    showToast(`Извезени ${listToExport.length} примери (${filename}).`);
+  });
+
+  // Import calculator presets from other users (JSON)
+  document.getElementById('calcImportPresetsBtn')?.addEventListener('click', () => {
+    document.getElementById('calcImportPresetsFileInput')?.click();
+  });
+
+  document.getElementById('calcImportPresetsFileInput')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        let rawList = null;
+        if (Array.isArray(parsed)) rawList = parsed;
+        else if (Array.isArray(parsed?.presets)) rawList = parsed.presets;
+        else if (Array.isArray(parsed?.data?.settings?.calculatorPresets)) rawList = parsed.data.settings.calculatorPresets;
+        else if (parsed?.input && typeof parsed.input === 'object') rawList = [parsed];
+
+        if (!rawList || rawList.length === 0) {
+          throw new Error('JSON датотеката не содржи валидни примери за калкулаторот.');
+        }
+
+        const validIncoming = rawList.filter((item) => item && typeof item.input === 'object' && item.input !== null);
+        if (validIncoming.length === 0) {
+          throw new Error('Не се пронајдени валидни примери во датотеката.');
+        }
+
+        let maxNum = state.calcUserPresets.reduce((acc, item) => Math.max(acc, Number(item.number) || 0), 0);
+        const now = Date.now();
+        const added = validIncoming.map((item, idx) => {
+          maxNum += 1;
+          return {
+            id: `user-preset-imp-${now}-${idx}`,
+            number: maxNum,
+            title: (typeof item.title === 'string' && item.title.trim())
+              ? item.title.trim()
+              : `Увезен пример ${maxNum}`,
+            createdAt: item.createdAt || new Date().toISOString(),
+            input: structuredClone(item.input)
+          };
+        });
+
+        state.calcUserPresets.push(...added);
+        state.calcActivePresetId = added[added.length - 1].id;
+        state.calcInput = structuredClone(added[added.length - 1].input);
+        await db.setMeta('calculatorPresets', state.calcUserPresets);
+        renderCalculator({ syncAllInputs: true });
+        showToast(`Увезени ${added.length} примери од „${file.name}“!`);
+      } catch (err) {
+        showToast(err?.message || 'Грешка при увоз на примери за калкулатор.');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // Pull hours from selected Calendar month & year
+  document.getElementById('calcPullCalendarBtn')?.addEventListener('click', () => {
+    const monthSel = document.getElementById('calcPullMonthSelect');
+    const yearSel = document.getElementById('calcPullYearSelect');
+    const chosenMonth = monthSel ? Number(monthSel.value) : state.viewMonth;
+    const chosenYear = yearSel ? Number(yearSel.value) : state.viewYear;
+
+    const extracted = extractCalendarHoursForCalculator(
+      chosenYear,
+      chosenMonth,
+      state.entriesMap,
+      state.shifts,
+      state.holidaysMap
+    );
+    state.calcInput.effectiveFundHours = extracted.effectiveFundHours;
+    state.calcInput.allowanceFundHours = extracted.allowanceFundHours;
+    state.calcInput.hours = extracted.hours;
+    state.calcActivePresetId = null;
+    renderCalculator({ syncAllInputs: true });
+
+    const sumHrs = Object.values(extracted.hours).reduce((a, b) => a + (Number(b) || 0), 0);
+    if (sumHrs === 0) {
+      showToast(`За ${MK_MONTHS[chosenMonth]} ${chosenYear} нема внесени часови во календарот (фонд: ${extracted.effectiveFundHours}ч).`);
+    } else {
+      showToast(`Повлечени часови од ${MK_MONTHS[chosenMonth]} ${chosenYear} (${extracted.hours.effective}ч ефект., ${extracted.hours.night}ч ноќни, ${extracted.hours.overtime}ч прек.).`);
+    }
+  });
+
+  // Save current calculator parameters with custom name (or fallback to numbered user preset)
+  const saveCalcPreset = async () => {
+    const nameInput = document.getElementById('calcPresetNameInput');
+    const customName = nameInput ? nameInput.value.trim() : '';
+    const maxNum = state.calcUserPresets.reduce((acc, item) => Math.max(acc, Number(item.number) || 0), 0);
+    const nextNum = maxNum + 1;
+    const title = customName || `Зачуван пример од Корисник ${nextNum}`;
+    const newPreset = {
+      id: `user-preset-${Date.now()}`,
+      number: nextNum,
+      title,
+      createdAt: new Date().toISOString(),
+      input: structuredClone(state.calcInput)
+    };
+    state.calcUserPresets.push(newPreset);
+    state.calcActivePresetId = newPreset.id;
+    await db.setMeta('calculatorPresets', state.calcUserPresets);
+    if (nameInput) nameInput.value = '';
+    renderCalculator();
+    showToast(`Зачувано како „${newPreset.title}“!`);
+  };
+
+  document.getElementById('calcSaveSettingsBtn')?.addEventListener('click', saveCalcPreset);
+  document.getElementById('calcPresetNameInput')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveCalcPreset();
+    }
+  });
+
+  // Zero out hours
+  document.getElementById('calcZeroHoursBtn')?.addEventListener('click', () => {
+    for (const def of EARNING_ROW_DEFS) {
+      state.calcInput.hours[def.key] = 0;
+    }
+    state.calcActivePresetId = null;
+    renderCalculator({ syncAllInputs: true });
+    showToast('Сите часови во калкулаторот се поставени на 0.');
+  });
+
+  // Reset all custom hourly rates back to auto-calculated
+  document.getElementById('calcResetCustomRatesBtn')?.addEventListener('click', () => {
+    state.calcInput.customRates = {};
+    renderCalculator();
+    showToast('Вратени се автоматски пресметаните цени на час.');
+  });
+
+  // Section 1 inputs
+  const bindNum = (id, handler) => {
+    document.getElementById(id)?.addEventListener('input', (e) => {
+      state.calcActivePresetId = null;
+      handler(Number(e.target.value) || 0, e.target.value);
+      renderCalculator();
+    });
+  };
+
+  bindNum('calcBaseSalaryInput', (v) => { state.calcInput.baseSalaryNoPast = Math.max(0, v); });
+  bindNum('calcPastYearsInput', (v) => {
+    const yrs = Math.max(0, Math.min(50, v));
+    state.calcInput.pastServiceYears = yrs;
+    state.calcInput.pastServicePercent = Math.round(yrs * 0.5 * 100) / 100;
+    const pctEl = document.getElementById('calcPastPercentInput');
+    if (pctEl) pctEl.value = String(state.calcInput.pastServicePercent);
+  });
+  bindNum('calcPastPercentInput', (v) => {
+    state.calcInput.pastServicePercent = Math.max(0, v);
+    state.calcInput.pastServiceYears = Math.round(state.calcInput.pastServicePercent * 2 * 10) / 10;
+    const yrsEl = document.getElementById('calcPastYearsInput');
+    if (yrsEl) yrsEl.value = String(state.calcInput.pastServiceYears);
+  });
+  bindNum('calcEffFundInput', (v) => { state.calcInput.effectiveFundHours = Math.max(1, v); });
+  bindNum('calcAllowFundInput', (v) => { state.calcInput.allowanceFundHours = Math.max(1, v); });
+
+  // Section 2 earnings list inputs (hours, %, custom hourly rate, reset)
+  const earnList = document.getElementById('calcEarningsList');
+  earnList?.addEventListener('input', (e) => {
+    const target = e.target;
+    state.calcActivePresetId = null;
+    if (target.dataset.calcHrs) {
+      state.calcInput.hours[target.dataset.calcHrs] = Math.max(0, Number(target.value) || 0);
+      renderCalculator();
+    } else if (target.dataset.calcPct) {
+      const k = target.dataset.calcPct;
+      state.calcInput.percents[k] = Math.max(0, Number(target.value) || 0);
+      delete state.calcInput.customRates[k];
+      renderCalculator();
+    } else if (target.dataset.calcRate) {
+      const k = target.dataset.calcRate;
+      if (target.value === '') {
+        delete state.calcInput.customRates[k];
+      } else {
+        state.calcInput.customRates[k] = Math.max(0, Number(target.value) || 0);
+      }
+      renderCalculator();
+    }
+  });
+
+  earnList?.addEventListener('click', (e) => {
+    const resetBtn = e.target.closest('[data-calc-rate-reset]');
+    if (!resetBtn) return;
+    delete state.calcInput.customRates[resetBtn.dataset.calcRateReset];
+    renderCalculator();
+  });
+
+  // Section 3 contributions & beneficiated PIOM
+  bindNum('calcPiomRateInput', (v) => { state.calcInput.piomRate = Math.max(0, v); });
+  bindNum('calcHealthRateInput', (v) => { state.calcInput.healthRate = Math.max(0, v); });
+  bindNum('calcInjuryRateInput', (v) => { state.calcInput.injuryRate = Math.max(0, v); });
+  bindNum('calcEmploymentRateInput', (v) => { state.calcInput.employmentRate = Math.max(0, v); });
+  bindNum('calcBeneficiatedRateInput', (v) => { state.calcInput.beneficiatedRate = Math.max(0, v); });
+
+  document.getElementById('calcBeneficiatedSelect')?.addEventListener('change', (e) => {
+    const preset = BENEFICIATED_PRESETS.find((p) => p.id === e.target.value);
+    if (!preset) return;
+    state.calcInput.beneficiatedId = preset.id;
+    state.calcInput.beneficiatedRate = preset.rate;
+    const rateEl = document.getElementById('calcBeneficiatedRateInput');
+    if (rateEl) rateEl.value = String(preset.rate);
+    state.calcActivePresetId = null;
+    renderCalculator();
+  });
+
+  // Section 4 union & other deductions (tax exemption & 10% personal tax are fixed)
+  bindNum('calcUnionSSPctInput', (v) => { state.calcInput.unionSSPercent = Math.max(0, v); state.calcInput.unionSSFixed = 0; });
+  bindNum('calcUnionSPMInput', (v) => { state.calcInput.unionSPM = Math.max(0, v); });
+  bindNum('calcUnionNSPPctInput', (v) => { state.calcInput.unionNSPPercent = Math.max(0, v); state.calcInput.unionNSPFixed = 0; });
+  bindNum('calcOtherDedInput', (v) => { state.calcInput.otherDeductions = Math.max(0, v); });
+}
+
+// ======================================================
 // SETTINGS, EXPORT & IMPORT LOCAL DATABASE
 // ======================================================
 function renderSettingsInfo() {
@@ -1431,24 +2045,6 @@ function renderSettingsInfo() {
   if (dbEngineBadge) {
     if (!db.connected) dbEngineBadge.textContent = 'Нема врска';
     else dbEngineBadge.textContent = db.storageMode === 'disk' ? 'Диск (JSON)' : 'Локална PWA база';
-  }
-
-  const diskPathBox = document.getElementById('diskPathBox');
-  if (diskPathBox) {
-    if (db.storageMode === 'disk') {
-      const dir = db.dataDir || './data';
-      const filesStr = (db.files || []).join(', ');
-      diskPathBox.innerHTML = `
-        <strong>Локација на диск:</strong> <code>${escapeHtml(dir)}</code><br>
-        <strong>Датотеки:</strong> <code>${escapeHtml(filesStr)}</code><br>
-        <span>Ништо не се снима во меморијата на прелистувачот (IndexedDB / LocalStorage се исчистени).</span>
-      `;
-    } else {
-      diskPathBox.innerHTML = `
-        <strong>Режим:</strong> <code>Online PWA (GitHub Pages / Офлајн)</code><br>
-        <span>Податоците се чуваат локално на овој уред (IndexedDB) и работат 100% без интернет. За пренос или бекап користи „Извези база (JSON)“.</span>
-      `;
-    }
   }
 
   const statsRow = document.getElementById('dbStatsRow');
@@ -1653,6 +2249,17 @@ async function reloadStateFromDB() {
   state.holidaysMap = loaded.holidaysMap || new Map();
   state.templates = loaded.templates;
   state.sundayHourlyRate = Math.max(0, Number(loaded.sundayHourlyRate) || 0);
+  state.calcUserPresets = Array.isArray(loaded.calculatorPresets) ? loaded.calculatorPresets : [];
+  if (loaded.calculatorSettings && typeof loaded.calculatorSettings === 'object' && state.calcUserPresets.length === 0) {
+    state.calcInput = {
+      ...state.calcInput,
+      ...loaded.calculatorSettings,
+      percents: { ...state.calcInput.percents, ...(loaded.calculatorSettings.percents || {}) },
+      customRates: { ...(loaded.calculatorSettings.customRates || {}) }
+    };
+    state.calcActivePresetId = null;
+    state.calcInitializedUI = false;
+  }
   applyTheme(loaded.theme);
 
   if (
@@ -1998,6 +2605,7 @@ function bindEvents() {
   });
   document.getElementById('confirmImportBtn').addEventListener('click', confirmImportBackup);
   document.getElementById('resetDbBtn').addEventListener('click', handleResetDatabase);
+  bindCalculatorEvents();
 }
 
 async function bootstrap() {

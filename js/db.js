@@ -213,15 +213,22 @@ class HybridDB {
     }
 
     await this.#openOnlineIDB();
-    const [shifts, entries, holidays, templates, theme, sundayHourlyRate] = await Promise.all([
+    const [shifts, entries, holidays, templates, theme, sundayHourlyRate, calculatorSettings, calculatorPresets] = await Promise.all([
       this.#idbGetAll('shifts'),
       this.#idbGetAll('entries'),
       this.#idbGetAll('holidays'),
       this.#idbGetAll('templates'),
       this.#idbGetMeta('theme'),
-      this.#idbGetMeta('sundayHourlyRate')
+      this.#idbGetMeta('sundayHourlyRate'),
+      this.#idbGetMeta('calculatorSettings'),
+      this.#idbGetMeta('calculatorPresets')
     ]);
-    return this.#formatState(shifts, entries, holidays, templates, { theme, sundayHourlyRate });
+    return this.#formatState(shifts, entries, holidays, templates, {
+      theme,
+      sundayHourlyRate,
+      calculatorSettings,
+      calculatorPresets
+    });
   }
 
   #formatState(rawShifts, rawEntries, rawHolidays, rawTemplates, meta) {
@@ -242,7 +249,9 @@ class HybridDB {
       holidaysMap,
       templates,
       theme: meta?.theme || 'dark',
-      sundayHourlyRate: Math.max(0, Number(meta?.sundayHourlyRate) || 0)
+      sundayHourlyRate: Math.max(0, Number(meta?.sundayHourlyRate) || 0),
+      calculatorSettings: meta?.calculatorSettings || null,
+      calculatorPresets: Array.isArray(meta?.calculatorPresets) ? meta.calculatorPresets : []
     };
   }
 
@@ -300,15 +309,16 @@ class HybridDB {
       return this.#requestDisk('./api/db/state', { method: 'GET' });
     }
     await this.#openOnlineIDB();
-    const [shifts, entries, holidays, templates, theme, sundayHourlyRate] = await Promise.all([
+    const [shifts, entries, holidays, templates, theme, sundayHourlyRate, calculatorPresets] = await Promise.all([
       this.#idbGetAll('shifts'),
       this.#idbGetAll('entries'),
       this.#idbGetAll('holidays'),
       this.#idbGetAll('templates'),
       this.#idbGetMeta('theme'),
-      this.#idbGetMeta('sundayHourlyRate')
+      this.#idbGetMeta('sundayHourlyRate'),
+      this.#idbGetMeta('calculatorPresets')
     ]);
-    return { shifts, entries, holidays, templates, meta: { theme, sundayHourlyRate } };
+    return { shifts, entries, holidays, templates, meta: { theme, sundayHourlyRate, calculatorPresets } };
   }
 
   async exportBackup() {
@@ -324,7 +334,8 @@ class HybridDB {
         templates: raw.templates || [],
         settings: {
           theme: raw.meta?.theme || 'dark',
-          sundayHourlyRate: Math.max(0, Number(raw.meta?.sundayHourlyRate) || 0)
+          sundayHourlyRate: Math.max(0, Number(raw.meta?.sundayHourlyRate) || 0),
+          calculatorPresets: Array.isArray(raw.meta?.calculatorPresets) ? raw.meta.calculatorPresets : []
         }
       }
     };
@@ -366,6 +377,9 @@ class HybridDB {
     if (clean.settings?.theme) await this.#idbSetMeta('theme', clean.settings.theme);
     if (clean.settings?.sundayHourlyRate !== undefined) {
       await this.#idbSetMeta('sundayHourlyRate', Math.max(0, Number(clean.settings.sundayHourlyRate) || 0));
+    }
+    if (Array.isArray(clean.settings?.calculatorPresets)) {
+      await this.#idbSetMeta('calculatorPresets', clean.settings.calculatorPresets);
     }
 
     return {

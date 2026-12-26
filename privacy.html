@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="mk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Политика за приватност — Работен Календар</title>
+  <meta name="description" content="Политика за приватност за мобилната PWA апликација Работен Календар.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <style>
+    :root {
+      --bg: #090e1a;
+      --card: #161f33;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --radius: 16px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --border: rgba(15, 23, 42, 0.12);
+        --text: #0f172a;
+        --muted: #475569;
+        --primary: #0284c7;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 14px 40px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      font-size: 15px;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px;
+      margin-bottom: 12px;
+    }
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .hero img { border-radius: 11px; flex-shrink: 0; }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.25;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--primary);
+    }
+    p { margin: 0 0 8px; }
+    p:last-child { margin-bottom: 0; }
+    ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+    li { margin-bottom: 5px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    a { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <a href="./index.html" class="back-link">← Назад кон апликацијата</a>
+      <span class="muted"><a href="#en">English version ↓</a> · Последно ажурирање: 26.12.2026</span>
+    </div>
+
+    <div class="card">
+      <div class="hero">
+        <img src="./icons/icon.svg" alt="Работен Календар" width="44" height="44">
+        <div>
+          <h1>Политика за приватност</h1>
+          <div class="muted">Апликација: Работен Календар (PWA / Android)</div>
+        </div>
+      </div>
+      <p>Оваа политика за приватност објаснува како апликацијата <strong>„Работен Календар“</strong> постапува со податоците на корисниците.</p>
+    </div>
+
+    <div class="card">
+      <h2>1. Не собираме лични податоци</h2>
+      <p>Апликацијата <strong>не собира, не складира на надворешни сервери и не споделува</strong> никакви лични или финансиски податоци. Не е потребна регистрација, најава ниту кориснички профил.</p>
+      <ul>
+        <li>Нема реклами (ads) и нема маркетинг алатки.</li>
+        <li>Нема аналитика или следење на однесувањето на корисникот (analytics / tracking).</li>
+        <li>Нема продажба или пренос на податоци на трети страни.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>2. Каде се чуваат вашите податоци</h2>
+      <p>Сите податоци што ги внесувате (работни смени, циклуси, празници, прекувремени часови, пресметки во калкулаторот и поставки) се чуваат <strong>исклучиво локално на вашиот уред</strong> (преку локалната база на прелистувачот / IndexedDB или локални JSON датотеки при локално стартување на компјутер).</p>
+      <p>Податоците не се испраќаат преку интернет до авторите ниту до трети лица.</p>
+    </div>
+
+    <div class="card">
+      <h2>3. Извоз, увоз и бришење на податоци</h2>
+      <p>Вие имате целосна контрола врз вашите податоци:</p>
+      <ul>
+        <li><strong>Извоз (JSON / CSV):</strong> резервната копија се создава локално и се споделува само ако вие рачно изберете да ја зачувате или испратите.</li>
+        <li><strong>Бришење:</strong> податоците можете во секое време да ги избришете преку опцијата <em>„Ресетирај“</em> во табот <strong>За Нас</strong> или со бришење на податоците на апликацијата од вашиот уред.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>4. Приближна (ориентациона) пресметка</h2>
+      <p>Калкулаторот за плата (МВР) служи исклучиво за ориентациона/приближна пресметка и информативна помош при сменско работење. Апликацијата не претставува официјална апликација на државна институција и пресметките можат да отстапуваат од официјалните пресметковни листови.</p>
+    </div>
+
+    <div class="card">
+      <h2>5. Контакт со авторите</h2>
+      <p>За прашања во врска со оваа политика за приватност или апликацијата:</p>
+      <ul>
+        <li><strong>Кирил Жежоски</strong> — <a href="mailto:kirepp@gmail.com">kirepp@gmail.com</a></li>
+        <li><strong>Стефан Митаноски</strong> — <a href="mailto:stefanmitanoskiii@gmail.com">stefanmitanoskiii@gmail.com</a></li>
+      </ul>
+      <p class="muted" style="margin-top: 8px;">ОД ОВР - ПРИЛЕП</p>
+    </div>
+
+    <hr id="en" style="border: none; border-top: 1px dashed var(--border); margin: 22px 0;">
+
+    <div class="card">
+      <div class="hero">
+        <img src="./icons/icon.svg" alt="Work Calendar" width="44" height="44">
+        <div>
+          <h1>Privacy Policy (English)</h1>
+          <div class="muted">App: Работен Календар / Work Calendar (PWA / Android) · Last updated: December 26, 2026</div>
+        </div>
+      </div>
+      <p>This Privacy Policy explains how the <strong>Work Calendar (Работен Календар)</strong> application handles user data.</p>
+    </div>
+
+    <div class="card">
+      <h2>1. We Do Not Collect Personal Data</h2>
+      <p>The app <strong>does not collect, store on external servers, or share</strong> any personal or financial data. No registration, login, or user account is required.</p>
+      <ul>
+        <li>No advertisements (ads) or marketing SDKs.</li>
+        <li>No analytics or user tracking.</li>
+        <li>No sale or transfer of data to third parties.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>2. Where Your Data Is Stored</h2>
+      <p>All data you enter (work shifts, shift cycles, holidays, overtime hours, salary calculator presets, and preferences) is stored <strong>exclusively locally on your device</strong> (using local browser storage / IndexedDB, or local JSON files when self-hosted on a computer).</p>
+      <p>Your data is never transmitted over the internet to the authors or any third party.</p>
+    </div>
+
+    <div class="card">
+      <h2>3. Export, Import, and Data Deletion</h2>
+      <p>You have full control over your data:</p>
+      <ul>
+        <li><strong>Export (JSON / CSV):</strong> backup files are generated locally and are only shared if you manually choose to save or send them.</li>
+        <li><strong>Deletion:</strong> you can delete all data at any time using the <em>Reset</em> button in the <strong>About (За Нас)</strong> tab or by clearing the app's storage on your device.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>4. Approximate Salary Estimate Disclaimer</h2>
+      <p>The built-in salary calculator is provided solely for approximate/informational estimates to assist shift workers. This application is not an official government app, and calculated amounts may differ from official payroll statements.</p>
+    </div>
+
+    <div class="card">
+      <h2>5. Contact</h2>
+      <p>If you have any questions about this Privacy Policy or the application, please contact the authors:</p>
+      <ul>
+        <li><strong>Kiril Zezoski (Кирил Жежоски)</strong> — <a href="mailto:kirepp@gmail.com">kirepp@gmail.com</a></li>
+        <li><strong>Stefan Mitanoski (Стефан Митаноски)</strong> — <a href="mailto:stefanmitanoskiii@gmail.com">stefanmitanoskiii@gmail.com</a></li>
+      </ul>
+      <p class="muted" style="margin-top: 8px;">OD OVR - PRILEP</p>
+    </div>
+  </div>
+</body>
+</html>

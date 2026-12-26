@@ -20,7 +20,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 
-  <link rel="stylesheet" href="./css/styles.css?v=1.18">
+  <link rel="stylesheet" href="./css/styles.css?v=1.30">
 </head>
 <body>
   <div class="app-shell">
@@ -196,75 +196,293 @@
         <div class="cards-stack" id="shiftsList"></div>
       </section>
 
-      <!-- TAB 4: STATISTICS -->
-      <section class="tab-view" id="view-stats" data-tab="stats" aria-label="Статистика и прекувремени">
-        <div class="stats-mode-switch" role="group" aria-label="Период на статистика">
-          <button type="button" class="stats-mode-btn active" data-stats-mode="month">Месечна статистика</button>
+      <!-- TAB 4: STATISTICS & MVR CALCULATOR -->
+      <section class="tab-view" id="view-stats" data-tab="stats" aria-label="Статистика, прекувремени и калкулатор">
+        <div class="stats-mode-switch stats-mode-three" role="group" aria-label="Период на статистика и калкулатор">
+          <button type="button" class="stats-mode-btn active" data-stats-mode="month">Месечна</button>
           <button type="button" class="stats-mode-btn" data-stats-mode="year">Цела година</button>
+          <button type="button" class="stats-mode-btn" data-stats-mode="calculator">Калкулатор</button>
         </div>
 
-        <div class="month-bar">
-          <button type="button" class="nav-arrow" id="statsPrevMonthBtn" aria-label="Претходен период">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <div class="month-title-group">
-            <h2 id="statsMonthLabel" class="month-label">Декември 2026</h2>
+        <div id="statsReportSection">
+          <div class="month-bar">
+            <button type="button" class="nav-arrow" id="statsPrevMonthBtn" aria-label="Претходен период">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="month-title-group">
+              <h2 id="statsMonthLabel" class="month-label">Декември 2026</h2>
+            </div>
+            <button type="button" class="nav-arrow" id="statsNextMonthBtn" aria-label="Следен период">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
           </div>
-          <button type="button" class="nav-arrow" id="statsNextMonthBtn" aria-label="Следен период">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-          </button>
+
+          <div class="kpi-grid" id="statsKpiGrid"></div>
+
+          <!-- Midnight Carryover Notice (shown when overnight shift crosses month/year boundary) -->
+          <div class="carryover-notice hidden" id="statsCarryoverNotice"></div>
+
+          <!-- Required Work Hours Fund (Mon-Fri x 8h, excl. Sat/Sun & Holidays) -->
+          <div class="panel-card target-panel" id="statsTargetPanel">
+            <div class="panel-head">
+              <h3 id="statsTargetTitle">Потребни работни часови (Фонд)</h3>
+              <span class="status-pill" id="statsTargetBadge">0ч</span>
+            </div>
+            <div class="target-stats-grid" id="statsTargetGrid"></div>
+          </div>
+
+          <!-- Per-Shift Breakdown (above Earnings) -->
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Распоред по тип на смена</h3>
+              <button type="button" class="btn btn-ghost btn-xs" id="exportCsvBtn">Извези CSV</button>
+            </div>
+            <div class="breakdown-list" id="shiftBreakdownList"></div>
+          </div>
+
+          <!-- MKD Earnings Panel -->
+          <div class="panel-card earnings-panel" id="earningsPanel">
+            <div class="panel-head">
+              <h3>Заработка (МКД)</h3>
+              <span class="badge-mkd" id="mkdTotalBadge">0 ден.</span>
+            </div>
+            <div class="earnings-grid" id="earningsGrid"></div>
+            <p class="field-hint hidden" id="earningsEmptyHint">Внеси цена за 1 час (МКД) во табот „Смени“ за автоматска пресметка на заработката.</p>
+          </div>
+
+          <!-- Yearly Monthly-Breakdown Panel (visible only in Year mode) -->
+          <div class="panel-card hidden" id="yearlyMonthsPanel">
+            <div class="panel-head">
+              <h3>Преглед по месеци во годината</h3>
+              <span class="muted-text small">Допри месец за детали</span>
+            </div>
+            <div class="year-months-list" id="yearlyMonthsList"></div>
+          </div>
+
+          <!-- Overtime Breakdown Panel (at the very bottom) -->
+          <div class="panel-card overtime-panel" id="overtimeBreakdownCard">
+            <div class="panel-head">
+              <h3>Прекувремени часови (детален преглед)</h3>
+              <span class="badge-ot" id="otTotalBadge">0ч</span>
+            </div>
+            <div class="ot-split-row" id="otSplitRow"></div>
+            <div class="ot-list" id="overtimeDaysList"></div>
+          </div>
         </div>
 
-        <div class="kpi-grid" id="statsKpiGrid"></div>
-
-        <!-- Midnight Carryover Notice (shown when overnight shift crosses month/year boundary) -->
-        <div class="carryover-notice hidden" id="statsCarryoverNotice"></div>
-
-        <!-- Required Work Hours Fund (Mon-Fri x 8h, excl. Sat/Sun & Holidays) -->
-        <div class="panel-card target-panel" id="statsTargetPanel">
-          <div class="panel-head">
-            <h3 id="statsTargetTitle">Потребни работни часови (Фонд)</h3>
-            <span class="status-pill" id="statsTargetBadge">0ч</span>
+        <!-- DEDICATED MVR SALARY CALCULATOR PAGE -->
+        <div id="statsCalculatorSection" class="hidden" aria-label="Калкулатор за плата МВР">
+          <div class="section-header">
+            <div>
+              <h2>Калкулатор за плата (МВР)</h2>
+              <p class="section-sub">Детална пресметка на бруто, нето, придонеси, бенефициран ПИОМ и минат труд. Пресметките можат да не бидат точни и истото е за ориентациона или приближна пресметка.</p>
+            </div>
           </div>
-          <div class="target-stats-grid" id="statsTargetGrid"></div>
-        </div>
 
-        <!-- Per-Shift Breakdown (above Earnings) -->
-        <div class="panel-card">
-          <div class="panel-head">
-            <h3>Распоред по тип на смена</h3>
-            <button type="button" class="btn btn-ghost btn-xs" id="exportCsvBtn">Извези CSV</button>
-          </div>
-          <div class="breakdown-list" id="shiftBreakdownList"></div>
-        </div>
+          <!-- Live Result KPIs -->
+          <div class="calc-hero-grid" id="calcHeroGrid"></div>
 
-        <!-- MKD Earnings Panel -->
-        <div class="panel-card earnings-panel" id="earningsPanel">
-          <div class="panel-head">
-            <h3>Заработка (МКД)</h3>
-            <span class="badge-mkd" id="mkdTotalBadge">0 ден.</span>
+          <!-- Built-in 3 MVR Examples + Saved User Examples + Actions -->
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Примери од МВР пресметки (PDF)</h3>
+              <span class="status-pill" id="calcActivePresetBadge">Пример 2</span>
+            </div>
+            <div class="calc-presets-grid" id="calcPresetsGrid"></div>
+            <div class="calc-preset-active-note hidden" id="calcPresetActiveNote"></div>
+            <div id="calcUserPresetsSection" class="calc-user-presets-section hidden">
+              <div class="calc-sub-title">Зачувани примери од корисник</div>
+              <div class="calc-presets-grid" id="calcUserPresetsGrid"></div>
+            </div>
+            <div class="io-toolbar calc-io-toolbar">
+              <button type="button" class="btn btn-secondary btn-sm flex-1" id="calcExportPresetsBtn">Извези примери (JSON)</button>
+              <button type="button" class="btn btn-secondary btn-sm flex-1" id="calcImportPresetsBtn">Увези примери (JSON)</button>
+            </div>
+            <input type="file" id="calcImportPresetsFileInput" accept=".json,application/json" class="sr-only">
+            <div class="calc-pull-row">
+              <div class="calc-pull-pickers">
+                <select id="calcPullMonthSelect" aria-label="Избери месец за повлекување часови"></select>
+                <select id="calcPullYearSelect" aria-label="Избери година за повлекување часови"></select>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm btn-block" id="calcPullCalendarBtn">Повлечи часови од Календар</button>
+            </div>
+            <div class="calc-save-row">
+              <input type="text" id="calcPresetNameInput" maxlength="60" placeholder="Име на пример (опционално, пр. Декември 2026)" aria-label="Име за зачуваниот пример">
+              <button type="button" class="btn btn-secondary btn-sm" id="calcSaveSettingsBtn">+ Зачувај</button>
+            </div>
+            <div class="calc-quick-actions">
+              <button type="button" class="btn btn-ghost btn-sm btn-block" id="calcZeroHoursBtn">Исчисти часови</button>
+            </div>
           </div>
-          <div class="earnings-grid" id="earningsGrid"></div>
-          <p class="field-hint hidden" id="earningsEmptyHint">Внеси цена за 1 час (МКД) во табот „Смени“ за автоматска пресметка на заработката.</p>
-        </div>
 
-        <!-- Yearly Monthly-Breakdown Panel (visible only in Year mode) -->
-        <div class="panel-card hidden" id="yearlyMonthsPanel">
-          <div class="panel-head">
-            <h3>Преглед по месеци во годината</h3>
-            <span class="muted-text small">Допри месец за детали</span>
+          <!-- Section 1: Base Salary, Past Service (Минат труд), Monthly Funds -->
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>1. Основна плата, Минат труд и Фонд</h3>
+              <span class="status-pill" id="calcMonthlyBaseBadge">57.055 ден.</span>
+            </div>
+            <div class="calc-form-grid">
+              <div class="field-group">
+                <label class="field-label" for="calcBaseSalaryInput">Основна бруто плата (без минат труд, МКД)</label>
+                <input type="number" id="calcBaseSalaryInput" min="0" step="0.01" inputmode="decimal">
+              </div>
+              <div class="two-col">
+                <div class="field-group">
+                  <label class="field-label" for="calcPastYearsInput">Години стаж (× 0.5%)</label>
+                  <input type="number" id="calcPastYearsInput" min="0" max="50" step="1" inputmode="numeric">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="calcPastPercentInput">Минат труд (%)</label>
+                  <input type="number" id="calcPastPercentInput" min="0" max="40" step="0.5" inputmode="decimal">
+                </div>
+              </div>
+              <div class="calc-past-summary" id="calcPastSummary"></div>
+              <div class="two-col">
+                <div class="field-group">
+                  <label class="field-label" for="calcEffFundInput">Фонд за ефективна (ч)</label>
+                  <input type="number" id="calcEffFundInput" min="1" max="300" step="1" inputmode="numeric">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="calcAllowFundInput">Фонд за надоместоци (ч)</label>
+                  <input type="number" id="calcAllowFundInput" min="1" max="300" step="1" inputmode="numeric">
+                </div>
+              </div>
+              <div class="calc-auto-rates-note" id="calcAutoRatesNote"></div>
+            </div>
           </div>
-          <div class="year-months-list" id="yearlyMonthsList"></div>
-        </div>
 
-        <!-- Overtime Breakdown Panel (at the very bottom) -->
-        <div class="panel-card overtime-panel" id="overtimeBreakdownCard">
-          <div class="panel-head">
-            <h3>Прекувремени часови (детален преглед)</h3>
-            <span class="badge-ot" id="otTotalBadge">0ч</span>
+          <!-- Section 2: Earnings Table (Hours, %, Custom Hourly Rate MKD, Amount) -->
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>2. Вид заработка (часови и цена на час)</h3>
+              <button type="button" class="btn btn-ghost btn-xs" id="calcResetCustomRatesBtn">Автоматски цени</button>
+            </div>
+            <p class="field-hint">Можеш да ги менуваш часовите, процентот (%) или директно цената на 1 час (бруто МКД) за секоја ставка според твоите бодови во МВР.</p>
+            <div class="calc-earnings-list" id="calcEarningsList"></div>
+            <div class="calc-total-bar">
+              <span>ВКУПНО БРУТО ЗАРАБОТКА</span>
+              <strong id="calcBrutoTotalVal">0 ден.</strong>
+            </div>
           </div>
-          <div class="ot-split-row" id="otSplitRow"></div>
-          <div class="ot-list" id="overtimeDaysList"></div>
+
+          <!-- Section 3: Contributions & Beneficiated PIOM -->
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>3. Придонеси и Бенефициран стаж (ПИОМ)</h3>
+              <span class="status-pill" id="calcContribPctBadge">28.00%</span>
+            </div>
+            <div class="calc-contrib-grid">
+              <div class="calc-rate-row">
+                <span>ПИОМ (Пензиско и инвалидско)</span>
+                <div class="calc-rate-right">
+                  <input type="number" id="calcPiomRateInput" min="0" max="50" step="0.01" inputmode="decimal" aria-label="ПИОМ процент">
+                  <span class="unit-pct">%</span>
+                  <strong id="calcPiomAmt">0 ден.</strong>
+                </div>
+              </div>
+              <div class="calc-rate-row">
+                <span>Здравствено осигурување</span>
+                <div class="calc-rate-right">
+                  <input type="number" id="calcHealthRateInput" min="0" max="50" step="0.01" inputmode="decimal" aria-label="Здравствено процент">
+                  <span class="unit-pct">%</span>
+                  <strong id="calcHealthAmt">0 ден.</strong>
+                </div>
+              </div>
+              <div class="calc-rate-row">
+                <span>Професионално заболување</span>
+                <div class="calc-rate-right">
+                  <input type="number" id="calcInjuryRateInput" min="0" max="20" step="0.01" inputmode="decimal" aria-label="Професионално заболување процент">
+                  <span class="unit-pct">%</span>
+                  <strong id="calcInjuryAmt">0 ден.</strong>
+                </div>
+              </div>
+              <div class="calc-rate-row">
+                <span>Придонес за вработување</span>
+                <div class="calc-rate-right">
+                  <input type="number" id="calcEmploymentRateInput" min="0" max="20" step="0.01" inputmode="decimal" aria-label="Вработување процент">
+                  <span class="unit-pct">%</span>
+                  <strong id="calcEmploymentAmt">0 ден.</strong>
+                </div>
+              </div>
+            </div>
+            <div class="calc-subtotal-bar">
+              <span>Вкупно придонеси од бруто</span>
+              <strong id="calcContribTotalVal">0 ден.</strong>
+            </div>
+
+            <!-- Beneficiated PIOM -->
+            <div class="calc-beneficiated-box">
+              <div class="field-label-row">
+                <label class="field-label" for="calcBeneficiatedSelect">ПИОМ за бенефициран стаж (на товар на МВР)</label>
+                <strong class="ben-amount" id="calcBeneficiatedAmt">0 ден.</strong>
+              </div>
+              <div class="two-col-wide">
+                <select id="calcBeneficiatedSelect"></select>
+                <input type="number" id="calcBeneficiatedRateInput" min="0" max="30" step="0.01" inputmode="decimal" aria-label="Бенефициран стаж процент">
+              </div>
+              <p class="field-hint">Не се одзема од нето платата на вработениот. Вкупен трошок за работодавач: <strong id="calcEmployerCostVal">0 ден.</strong></p>
+            </div>
+          </div>
+
+          <!-- Section 4: Fixed Personal Tax, Union Deductions & Official Payslip Summary -->
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>4. Данок, Задршки и Завршна пресметка</h3>
+            </div>
+            <div class="calc-fixed-tax-grid" id="calcFixedTaxGrid">
+              <div class="calc-fixed-tax-box">
+                <span>Даночно ослободување (фиксно)</span>
+                <strong>10.932 ден.</strong>
+                <small id="calcTaxableBaseSub">Основица по ослоб.: 0 ден.</small>
+              </div>
+              <div class="calc-fixed-tax-box">
+                <span>Персонален данок (фиксно 10%)</span>
+                <strong id="calcFixedTaxAmount">0 ден.</strong>
+                <small>Стапка: 10% од даночна основица</small>
+              </div>
+            </div>
+
+            <div class="calc-deductions-block">
+              <div class="calc-sub-title">Други задршки (синдикат и запирања — стави 0 ако немаш)</div>
+              <div class="calc-contrib-grid">
+                <div class="calc-rate-row">
+                  <span>Членарина сс. (% од нето)</span>
+                  <div class="calc-rate-right">
+                    <input type="number" id="calcUnionSSPctInput" min="0" max="20" step="0.05" inputmode="decimal">
+                    <span class="unit-pct">%</span>
+                    <strong id="calcUnionSSAmt">0 ден.</strong>
+                  </div>
+                </div>
+                <div class="calc-rate-row">
+                  <span>Членарина за СПМ (фикс. МКД)</span>
+                  <div class="calc-rate-right">
+                    <input type="number" id="calcUnionSPMInput" min="0" max="50000" step="1" inputmode="decimal">
+                    <span class="unit-pct">ден</span>
+                    <strong id="calcUnionSPMAmt">0 ден.</strong>
+                  </div>
+                </div>
+                <div class="calc-rate-row">
+                  <span>Членарина за НСП (% од нето)</span>
+                  <div class="calc-rate-right">
+                    <input type="number" id="calcUnionNSPPctInput" min="0" max="20" step="0.05" inputmode="decimal">
+                    <span class="unit-pct">%</span>
+                    <strong id="calcUnionNSPAmt">0 ден.</strong>
+                  </div>
+                </div>
+                <div class="calc-rate-row">
+                  <span>Други запирања (фикс. МКД)</span>
+                  <div class="calc-rate-right">
+                    <input type="number" id="calcOtherDedInput" min="0" max="100000" step="1" inputmode="decimal">
+                    <span class="unit-pct">ден</span>
+                    <strong id="calcOtherDedAmt">0 ден.</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Final Payslip Summary Table -->
+            <div class="calc-payslip-summary" id="calcPayslipSummary"></div>
+          </div>
         </div>
       </section>
 
@@ -285,7 +503,7 @@
               <h3>Работен Календар</h3>
               <p class="muted-text small">Мобилен календар за смени, прекувремени часови и пресметка на изработени часови. Истите се за олеснување на работата и сменското работење.</p>
             </div>
-            <span class="status-pill version-pill">Верзија 1.18.0</span>
+            <span class="status-pill version-pill">Верзија 1.30.0</span>
           </div>
 
           <div class="authors-block">
@@ -300,7 +518,10 @@
                 <a href="mailto:stefanmitanoskiii@gmail.com" class="author-email">stefanmitanoskiii@gmail.com</a>
               </div>
             </div>
-            <div class="org-badge">ОД ОВР - ПРИЛЕП</div>
+            <div class="about-footer-row">
+              <div class="org-badge">ОД ОВР - ПРИЛЕП</div>
+              <a href="./privacy.html" class="privacy-link">Политика за приватност →</a>
+            </div>
           </div>
         </div>
 
@@ -336,10 +557,9 @@
         <!-- Database Backup & Restore -->
         <div class="panel-card">
           <div class="panel-head">
-            <h3>База на диск (JSON датотеки)</h3>
+            <h3>База на податоци</h3>
             <span class="status-pill" id="dbEngineBadge">Диск (JSON)</span>
           </div>
-          <div class="disk-path-box" id="diskPathBox"></div>
           <div class="db-stats-row" id="dbStatsRow"></div>
 
           <div class="action-grid">
@@ -763,6 +983,6 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js?v=1.18"></script>
+  <script type="module" src="./js/app.js?v=1.30"></script>
 </body>
 </html>
