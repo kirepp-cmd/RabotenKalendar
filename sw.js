@@ -1,4 +1,4 @@
-const CACHE_NAME = 'raboten-kalendar-v1.30.0';
+const CACHE_NAME = 'raboten-kalendar-v1.34.0';
 const PRECACHE_URLS = [
   './',
   './index.html',

@@ -20,7 +20,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 
-  <link rel="stylesheet" href="./css/styles.css?v=1.30">
+  <link rel="stylesheet" href="./css/styles.css?v=1.34">
 </head>
 <body>
   <div class="app-shell">
@@ -41,13 +41,20 @@
           </svg>
           <span>Инсталирај</span>
         </button>
-        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Промени тема">
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Промени тема" title="Светла / Темна тема">
           <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
           </svg>
           <svg id="themeIconMoon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="headerAboutBtn" aria-label="За Нас" title="За Нас">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
           </svg>
         </button>
       </div>
@@ -503,7 +510,7 @@
               <h3>Работен Календар</h3>
               <p class="muted-text small">Мобилен календар за смени, прекувремени часови и пресметка на изработени часови. Истите се за олеснување на работата и сменското работење.</p>
             </div>
-            <span class="status-pill version-pill">Верзија 1.30.0</span>
+            <span class="status-pill version-pill">Верзија 1.34.0</span>
           </div>
 
           <div class="authors-block">
@@ -983,6 +990,6 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js?v=1.30"></script>
+  <script type="module" src="./js/app.js?v=1.34"></script>
 </body>
 </html>
