@@ -1,6 +1,6 @@
 {
   "name": "raboten-kalendar-pwa",
-  "version": "1.30.0",
+  "version": "1.34.0",
   "description": "Работен Календар — мобилна PWA апликација за смени, 12-часовни циклуси, двојни смени и прекувремени часови (Android и iPhone, 100% офлајн).",
   "private": true,
   "type": "module",

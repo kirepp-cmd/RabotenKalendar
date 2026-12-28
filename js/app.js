@@ -17,6 +17,7 @@ import {
   formatMKD,
   formatReadableDate,
   formatShortDate,
+  formatFullDayShortYear,
   getEntryExtraShifts,
   getObservedHolidayInfo,
   getTodayISO,
@@ -46,6 +47,7 @@ const state = {
   theme: 'dark',
   sundayHourlyRate: 0,
   activeTab: 'calendar',
+  lastMainTab: 'calendar',
   statsMode: 'month', // 'month' | 'year' | 'calculator'
   viewYear: new Date().getFullYear(),
   viewMonth: new Date().getMonth(),
@@ -151,6 +153,9 @@ function switchTab(tabName) {
   const valid = ['calendar', 'templates', 'shifts', 'stats', 'settings'];
   const target = valid.includes(tabName) ? tabName : 'calendar';
   state.activeTab = target;
+  if (target !== 'settings') {
+    state.lastMainTab = target;
+  }
 
   document.querySelectorAll('.tab-view').forEach((view) => {
     view.classList.toggle('active', view.dataset.tab === target);
@@ -158,6 +163,16 @@ function switchTab(tabName) {
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.target === target);
   });
+  const headerAboutBtn = document.getElementById('headerAboutBtn');
+  if (headerAboutBtn) {
+    const isAbout = target === 'settings';
+    headerAboutBtn.classList.toggle('active', isAbout);
+    if (isAbout) {
+      headerAboutBtn.setAttribute('aria-current', 'page');
+    } else {
+      headerAboutBtn.removeAttribute('aria-current');
+    }
+  }
 
   if (target === 'stats') renderStats();
   if (target === 'settings') renderSettingsInfo();
@@ -234,6 +249,9 @@ function renderCalendar() {
     }
     const totalDayOT = Math.round((extraOT + shiftOT) * 100) / 100;
 
+    const totalShiftsCount = (primary ? 1 : 0) + extras.length;
+    const singleShift = totalShiftsCount === 1 ? (primary || extras[0].shift) : null;
+
     const classes = ['day-cell'];
     if (!cell.inCurrentMonth) classes.push('outside');
     if (cell.isWeekend) classes.push('weekend');
@@ -243,13 +261,21 @@ function renderCalendar() {
       if (holidayInfo.isObservedMonday) classes.push('is-observed-monday');
     }
     if (totalDayOT > 0) classes.push('has-overtime');
+    if (singleShift) classes.push('single-shift');
+
+    const singleShiftStyle = singleShift
+      ? ` style="--cell-shift-color:${escapeHtml(singleShift.color)}"`
+      : '';
 
     const holidayIconHtml = holidayInfo
       ? `<span class="day-holiday-icon" title="${escapeHtml(holidayInfo.name)}" aria-label="${escapeHtml(holidayInfo.name)}">🎉</span>`
       : '';
 
+    const otBadgeValue = Number.isInteger(totalDayOT)
+      ? String(totalDayOT)
+      : totalDayOT.toFixed(1).replace(/\.0$/, '');
     const otBadgeHtml = totalDayOT > 0
-      ? `<span class="day-ot-badge" title="Прекувремени часови">+${formatHours(totalDayOT)}</span>`
+      ? `<span class="day-ot-badge" title="Прекувремени часови">+${otBadgeValue}</span>`
       : '';
 
     const primaryHtml = primary
@@ -271,7 +297,7 @@ function renderCalendar() {
     const noteDot = entry?.note ? '<span class="day-note-dot" aria-hidden="true"></span>' : '';
 
     return `
-      <button type="button" class="${classes.join(' ')}" data-date="${cell.iso}" aria-label="${escapeHtml(formatReadableDate(cell.iso))}${holidayInfo ? ` — ${escapeHtml(holidayInfo.name)}` : ''}">
+      <button type="button" class="${classes.join(' ')}"${singleShiftStyle} data-date="${cell.iso}" aria-label="${escapeHtml(formatReadableDate(cell.iso))}${holidayInfo ? ` — ${escapeHtml(holidayInfo.name)}` : ''}">
         <div class="day-top">
           <span class="day-num-wrap">
             <span class="day-num">${cell.dayNumber}</span>
@@ -1393,22 +1419,49 @@ function renderStats() {
   `;
 
   const otListEl = document.getElementById('overtimeDaysList');
-  if (stats.overtimeDetails.length === 0) {
+  if (isYear) {
+    const otMonths = stats.monthlyBreakdown.filter((m) => m.totalOvertimeHours > 0);
+    if (otMonths.length === 0) {
+      otListEl.innerHTML = `<div class="empty-state">Нема евидентирани прекувремени часови во ${state.viewYear} година.</div>`;
+    } else {
+      otListEl.innerHTML = otMonths.map((m) => {
+        const otNum = Number.isInteger(m.totalOvertimeHours)
+          ? String(m.totalOvertimeHours)
+          : m.totalOvertimeHours.toFixed(1).replace(/\.0$/, '');
+        const daysLabel = m.overtimeDaysCount > 0
+          ? ` • ${m.overtimeDaysCount} ${m.overtimeDaysCount === 1 ? 'ден' : 'дена'}`
+          : '';
+        return `
+          <button type="button" class="ot-day-row" data-jump-month="${m.month}">
+            <div class="ot-day-left">
+              <div class="ot-day-date">${escapeHtml(m.label)}</div>
+              <div class="ot-day-detail">вкупно ${escapeHtml(otNum)} прекувремени часови${escapeHtml(daysLabel)}</div>
+            </div>
+            <span class="ot-day-hours">+${formatHours(m.totalOvertimeHours)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+  } else if (stats.overtimeDetails.length === 0) {
     otListEl.innerHTML = `<div class="empty-state">Нема евидентирани прекувремени часови или повеќе смени во ${periodNoun}.</div>`;
   } else {
     otListEl.innerHTML = stats.overtimeDetails.map((item) => {
-      const s1Text = item.primary ? `${item.primary.shortCode} (${item.primary.name})` : 'Само прекувремени';
-      const extrasText = (item.extraShifts || []).length > 0
-        ? ' + ' + item.extraShifts.map((ex) => `${ex.shift.shortCode} (${ex.shift.name})`).join(' + ')
-        : '';
-      const extraHoursText = item.extraOvertimeHours > 0 ? ` • +${formatHours(item.extraOvertimeHours)} прек.` : '';
+      const shiftParts = [];
+      if (item.primary) {
+        shiftParts.push(`${item.primary.shortCode} (${item.primary.name})`);
+      }
+      for (const ex of item.extraShifts || []) {
+        shiftParts.push(`${ex.shift.shortCode} (${ex.shift.name})`);
+      }
+      const shiftsText = shiftParts.length > 0 ? shiftParts.join(' + ') : 'Само прекувремени';
+      const extraHoursText = item.extraOvertimeHours > 0 ? ` + ${formatHours(item.extraOvertimeHours)} прек.` : '';
       const noteText = item.note ? ` • „${item.note}“` : '';
 
       return `
         <button type="button" class="ot-day-row" data-open-day="${escapeHtml(item.date)}">
           <div class="ot-day-left">
-            <div class="ot-day-date">${escapeHtml(formatShortDate(item.date))}</div>
-            <div class="ot-day-detail">${escapeHtml(s1Text + extrasText + extraHoursText + noteText)}</div>
+            <div class="ot-day-date">${escapeHtml(formatFullDayShortYear(item.date))}</div>
+            <div class="ot-day-detail">${escapeHtml(shiftsText + extraHoursText + noteText)}</div>
           </div>
           <span class="ot-day-hours">${item.totalOvertimeHours > 0 ? `+${formatHours(item.totalOvertimeHours)}` : 'Повеќе смени'}</span>
         </button>
@@ -2295,6 +2348,18 @@ function bindEvents() {
   document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
   document.getElementById('settingsThemeBtn').addEventListener('click', toggleTheme);
 
+  // Header About (i) shortcut button (visible across all tabs)
+  const headerAboutBtn = document.getElementById('headerAboutBtn');
+  if (headerAboutBtn) {
+    headerAboutBtn.addEventListener('click', () => {
+      if (state.activeTab === 'settings') {
+        switchTab(state.lastMainTab || 'calendar');
+      } else {
+        switchTab('settings');
+      }
+    });
+  }
+
   // Month / Year Navigation
   document.getElementById('prevMonthBtn').addEventListener('click', () => changeMonth(-1));
   document.getElementById('nextMonthBtn').addEventListener('click', () => changeMonth(1));
@@ -2586,8 +2651,16 @@ function bindEvents() {
   document.getElementById('shiftForm').addEventListener('submit', saveShiftSubmit);
   document.getElementById('deleteShiftBtn').addEventListener('click', deleteCurrentShift);
 
-  // Stats Overtime Day Click -> open Day Editor
+  // Stats Overtime List Click -> jump to month (in Year view) or open Day Editor (in Month view)
   document.getElementById('overtimeDaysList').addEventListener('click', (e) => {
+    const monthRow = e.target.closest('[data-jump-month]');
+    if (monthRow) {
+      state.viewMonth = Number(monthRow.dataset.jumpMonth);
+      state.statsMode = 'month';
+      renderCalendar();
+      renderStats();
+      return;
+    }
     const row = e.target.closest('[data-open-day]');
     if (row) openDayDialog(row.dataset.openDay);
   });

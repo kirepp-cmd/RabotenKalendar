@@ -45,6 +45,13 @@ export function formatShortDate(iso) {
   return `${MK_WEEKDAYS_SHORT[mondayIdx]} ${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}`;
 }
 
+export function formatFullDayShortYear(iso) {
+  const d = parseDateISO(iso);
+  const mondayIdx = (d.getDay() + 6) % 7;
+  const yy = String(d.getFullYear()).slice(-2);
+  return `${MK_WEEKDAYS_FULL[mondayIdx]} ${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${yy}`;
+}
+
 /**
  * Calculates duration in hours between HH:MM start and HH:MM end.
  * Properly handles overnight shifts (e.g. 19:00 -> 07:00 = 12h, 22:00 -> 06:00 = 8h).
@@ -929,6 +936,7 @@ export function calculateYearStats(year, entriesMap, shifts, holidaysMap = null,
       label: MK_MONTHS[m],
       regularHours: mStats.regularHours,
       totalOvertimeHours: mStats.totalOvertimeHours,
+      overtimeDaysCount: mStats.overtimeDaysCount,
       totalHours: mStats.totalHours,
       nightHours: mStats.nightHours,
       sundayHours: mStats.sundayHours,
